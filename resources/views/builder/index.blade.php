@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Buat Undangan Digital Sendiri | D'Karsa Builder</title>
     <meta name="description" content="Buat undangan pernikahan, khitanan, dan acara digital secara mandiri, cepat, dan mudah dengan D'Karsa.">
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
@@ -54,6 +55,54 @@
         }
         .step-pill.active { background-color: #f63854; color: #ffffff; border-color: #f63854; box-shadow: 0 4px 12px rgba(246, 56, 84, 0.25); }
         .step-pill.completed { background-color: #fdf4f5; color: #cf2445; border-color: #f63854; }
+
+        /* ========================================================
+           GLOBAL BUTTON ANIMATIONS (Seluruh Tombol di Builder)
+        ======================================================== */
+        button, .btn, a.btn, input[type="button"], input[type="submit"], .step-pill, [role="button"] {
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.2s ease,
+                        background-color 0.2s ease,
+                        border-color 0.2s ease,
+                        color 0.2s ease !important;
+            will-change: transform;
+        }
+        button:hover:not(:disabled), .btn:hover:not(:disabled), a.btn:hover, input[type="button"]:hover, input[type="submit"]:hover, [role="button"]:hover {
+            transform: translateY(-1.5px);
+        }
+        button:active:not(:disabled), .btn:active:not(:disabled), a.btn:active, input[type="button"]:active, input[type="submit"]:active, [role="button"]:active {
+            transform: translateY(1px) scale(0.97) !important;
+        }
+
+        /* Primary action button shimmer & pulse */
+        .btn-brand, #btnSubmit, #btnNext, #kdContrastFix, .bg-brand:is(button, a) {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-brand::after, #btnSubmit::after, #btnNext::after, #kdContrastFix::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 40%;
+            height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transform: rotate(25deg);
+            animation: btnShine 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes btnShine {
+            0% { transform: translateX(-150%) rotate(25deg); }
+            20%, 100% { transform: translateX(350%) rotate(25deg); }
+        }
+
+        #kdContrastFix {
+            animation: bounceContrast 2.4s ease-in-out infinite;
+        }
+        @keyframes bounceContrast {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
+            50% { transform: scale(1.04); box-shadow: 0 6px 18px rgba(245, 158, 11, 0.55); }
+        }
 
         /* ========================================================
            PREMIUM & MULTI-THEME AMBIENT ANIMATIONS
@@ -344,103 +393,46 @@
             // ========================================================
             // 6 BAB KATEGORI UNDANGAN DIGITAL BESERTA SUB-BAB LENGKAP
             // ========================================================
-            $categoryChapters = [
-                'Pernikahan' => [
-                    'id' => 'pernikahan',
-                    'number' => 1,
-                    'title' => 'Undangan Pernikahan',
-                    'badge' => 'Prioritas Utama',
-                    'icon' => '💍',
-                    'desc' => 'Pernikahan adat, minimalis modern, elegan floral & internasional',
-                    'sub_categories' => [
-                        'Pernikahan adat Jawa, Sunda, Minang, dan lainnya',
-                        'Minimalis modern',
-                        'Elegan, floral, dan islami',
-                        'Akad nikah dan resepsi',
-                        'Undangan pernikahan internasional',
-                    ],
-                    'default_sub' => 'Pernikahan adat Jawa, Sunda, Minang, dan lainnya',
-                ],
-                'Ulang Tahun' => [
-                    'id' => 'ultah',
-                    'number' => 2,
-                    'title' => 'Undangan Ulang Tahun',
-                    'badge' => 'Pesta Ceria',
-                    'icon' => '🎂',
-                    'desc' => 'Ulang tahun anak, remaja, sweet seventeen, dewasa & karakter',
-                    'sub_categories' => [
-                        'Ulang tahun anak',
-                        'Ulang tahun remaja',
-                        'Sweet seventeen',
-                        'Ulang tahun dewasa',
-                        'Ulang tahun dengan tema kartun atau karakter original',
-                    ],
-                    'default_sub' => 'Sweet seventeen',
-                ],
-                'Aqiqah' => [
-                    'id' => 'aqiqah',
-                    'number' => 3,
-                    'title' => 'Undangan Aqiqah dan Kelahiran',
-                    'badge' => 'Buah Hati',
-                    'icon' => '👶',
-                    'desc' => 'Aqiqah anak, tasyakuran bayi, tasmiyah & syukuran khitanan',
-                    'sub_categories' => [
-                        'Aqiqah anak',
-                        'Tasyakuran kelahiran bayi',
-                        'Pemberian nama bayi',
-                        'Tasyakuran khitanan',
-                    ],
-                    'default_sub' => 'Aqiqah anak',
-                ],
-                'Keagamaan' => [
-                    'id' => 'keagamaan',
-                    'number' => 4,
-                    'title' => 'Undangan Keagamaan',
-                    'badge' => 'Islami & Berkah',
-                    'icon' => '🕌',
-                    'desc' => 'Pengajian, tasyakuran, maulid, bukber, haji, tahlilan & halal bihalal',
-                    'sub_categories' => [
-                        'Pengajian',
-                        'Tasyakuran',
-                        'Maulid Nabi',
-                        'Buka puasa bersama',
-                        'Walimatus safar dan syukuran haji',
-                        'Halal bihalal',
-                        'Doa bersama & tahlilan',
-                    ],
-                    'default_sub' => 'Halal bihalal',
-                ],
-                'Wisuda' => [
-                    'id' => 'wisuda',
-                    'number' => 5,
-                    'title' => 'Undangan Wisuda dan Kelulusan',
-                    'badge' => 'Momen Kelulusan',
-                    'icon' => '🎓',
-                    'desc' => 'Wisuda kuliah sarjana/pasca, kelulusan sekolah & syukuran keluarga',
-                    'sub_categories' => [
-                        'Wisuda kuliah',
-                        'Kelulusan sekolah',
-                        'Perayaan kelulusan bersama keluarga',
-                    ],
-                    'default_sub' => 'Wisuda kuliah',
-                ],
-                'Acara Formal' => [
-                    'id' => 'acara-formal',
-                    'number' => 6,
-                    'title' => 'Undangan Acara Formal',
-                    'badge' => 'Bisnis & Instansi',
-                    'icon' => '🏛️',
-                    'desc' => 'Seminar, gathering perusahaan, grand opening bisnis & komunitas',
-                    'sub_categories' => [
-                        'Seminar dan workshop',
-                        'Rapat dan gathering perusahaan',
-                        'Grand opening bisnis',
-                        'Peluncuran produk',
-                        'Acara komunitas',
-                    ],
-                    'default_sub' => 'Grand opening bisnis',
-                ],
+            // Bab & sub-bab diturunkan dari katalog harga (docs/template-pricing-catalog.json)
+            // supaya jumlah sub-pilihan selalu akurat dengan jumlah template sebenarnya.
+            $pricingCatalog = [];
+            $catalogFile = base_path('docs/template-pricing-catalog.json');
+            if (is_file($catalogFile)) {
+                $pricingCatalog = json_decode((string) file_get_contents($catalogFile), true) ?: [];
+            }
+
+            $chapterMeta = [
+                'Pernikahan' => ['id' => 'pernikahan', 'number' => 1, 'title' => 'Undangan Pernikahan', 'badge' => 'Prioritas Utama', 'icon' => '💍', 'desc' => 'Pernikahan adat, minimalis modern, elegan floral & internasional'],
+                'Ulang Tahun' => ['id' => 'ultah', 'number' => 2, 'title' => 'Undangan Ulang Tahun', 'badge' => 'Pesta Ceria', 'icon' => '🎂', 'desc' => 'Ulang tahun anak, remaja, sweet seventeen, dewasa & karakter'],
+                'Aqiqah' => ['id' => 'aqiqah', 'number' => 3, 'title' => 'Undangan Aqiqah dan Kelahiran', 'badge' => 'Buah Hati', 'icon' => '👶', 'desc' => 'Aqiqah, kelahiran, tasmiyah & khitanan'],
+                'Keagamaan' => ['id' => 'keagamaan', 'number' => 4, 'title' => 'Undangan Keagamaan', 'badge' => 'Syiar', 'icon' => '🕌', 'desc' => 'Pengajian, tasyakuran, maulid, bukber, safar haji & halal bihalal'],
+                'Wisuda' => ['id' => 'wisuda', 'number' => 5, 'title' => 'Undangan Wisuda dan Kelulusan', 'badge' => 'Prestasi', 'icon' => '🎓', 'desc' => 'Wisuda kuliah, kelulusan sekolah & syukuran keluarga'],
+                'Acara Formal' => ['id' => 'formal', 'number' => 6, 'title' => 'Undangan Acara Formal', 'badge' => 'Korporat', 'icon' => '🏢', 'desc' => 'Seminar, gathering, grand opening, peluncuran produk & komunitas'],
             ];
+
+            $categoryChapters = [];
+            foreach ($chapterMeta as $catName => $meta) {
+                $subs = [];
+                $counts = [];
+                foreach ($pricingCatalog as $catalogItem) {
+                    if (($catalogItem['l1_name'] ?? '') !== $meta['title']) {
+                        continue;
+                    }
+                    $subName = $catalogItem['l2_subbab'] ?? '';
+                    if ($subName === '') {
+                        continue;
+                    }
+                    if (!in_array($subName, $subs, true)) {
+                        $subs[] = $subName;
+                    }
+                    $counts[$subName] = ($counts[$subName] ?? 0) + 1;
+                }
+                $meta['sub_categories'] = $subs;
+                $meta['sub_counts'] = $counts;
+                $meta['total_templates'] = array_sum($counts);
+                $meta['default_sub'] = $subs[0] ?? '';
+                $categoryChapters[$catName] = $meta;
+            }
 
             // Mapping keyword lama/URL ke 6 Bab Utama & Sub-Bab
             $catMap = [
@@ -527,6 +519,7 @@
             $currentGalConf = $categoryGalleryConfigs[$selectedCat] ?? $categoryGalleryConfigs['Pernikahan'];
 
             $allTemplates = \App\Services\TemplateManager::getCatalogThemes();
+            $waMode = app(\App\Services\WhatsAppBulkSender::class)->mode();
 
             // Resolve initial template based on query parameters or category
             $currentTemplate = null;
@@ -548,6 +541,26 @@
             if (!$selectedPackage) {
                 $selectedPackage = $currentTemplate['package_val'];
             }
+
+            // Picker cepat di atas kartu template: desain yang cocok dengan bab & sub-bab terpilih.
+            $catalogByKey = collect($pricingCatalog)->keyBy('template_key');
+            $chapterNumber = collect($chapterMeta)->map(fn ($m) => $m['number'])->all();
+            $quickTemplates = collect($allTemplates)->map(function ($tpl) use ($catalogByKey, $chapterNumber) {
+                $row = $catalogByKey[$tpl['template_key'] ?? $tpl['key'] ?? ''] ?? [];
+
+                return [
+                    'name' => $tpl['name'],
+                    'img' => $tpl['img'] ?? '',
+                    'tier' => $tpl['tier'] ?? '',
+                    'price' => $tpl['price'] ?? '',
+                    'badge' => $tpl['badge'] ?? '',
+                    'cat' => $tpl['category_label'] ?? '',
+                    'bab' => $chapterNumber[$tpl['category_label'] ?? ''] ?? 0,
+                    'sub' => $row['l2_subbab'] ?? '',
+                    'style' => $row['l3_style'] ?? '',
+                    'color' => $row['l4_color_name'] ?? '',
+                ];
+            })->values()->all();
         @endphp
 
         @if($selectedTheme || $selectedPackage)
@@ -632,7 +645,7 @@
                                         </p>
                                     </div>
                                     <div class="mt-2.5 pt-2 border-t border-ink/10 flex items-center justify-between text-[10px] text-ink3">
-                                        <span class="font-medium">{{ count($chapter['sub_categories']) }} Sub-Pilihan</span>
+                                        <span class="font-medium">{{ count($chapter['sub_categories']) }} Sub • {{ $chapter['total_templates'] }} Template</span>
                                         <span class="text-brand font-bold text-xs opacity-0 peer-checked:opacity-100 transition">✓ Terpilih</span>
                                     </div>
                                 </div>
@@ -667,7 +680,7 @@
                                 @if(isset($categoryChapters[$selectedCat]))
                                     @foreach($categoryChapters[$selectedCat]['sub_categories'] as $subItem)
                                         <option value="{{ $subItem }}" {{ $selectedSubCat === $subItem ? 'selected' : '' }}>
-                                            {{ $subItem }}
+                                            {{ $subItem }} ({{ $categoryChapters[$selectedCat]['sub_counts'][$subItem] ?? 0 }})
                                         </option>
                                     @endforeach
                                 @endif
@@ -679,6 +692,28 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                {{-- 3. Gaya Desain & Tema Warna (L3 & L4) --}}
+                <div id="styleColorContainer" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-white via-blush/40 to-sunk/70 border-2 border-brand/20 shadow-sm space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-brand/10 text-brand grid place-items-center text-xs font-bold">🎨</span>
+                            <label class="text-xs font-bold text-ink uppercase tracking-wider">
+                                3. Pilih Gaya Desain &amp; Tema Warna Template *
+                            </label>
+                        </div>
+                        <span id="styleCountBadge" class="self-start sm:self-auto text-[10px] font-bold px-3 py-1 rounded-full bg-white border border-brand/30 text-brand shadow-xs">0 Gaya • 0 Warna</span>
+                    </div>
+                    <div id="stylePills" class="flex flex-wrap gap-2"></div>
+                    <div id="colorSwatches" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    <button type="button" onclick="selectCustomStyle()" id="customStyleBtn"
+                            class="w-full min-h-[44px] rounded-xl border-2 border-dashed border-purple-300 bg-purple-50/70 text-purple-800 text-[11px] font-bold uppercase tracking-wider hover:bg-purple-100 transition">
+                        🎨 Request Warna &amp; Gaya Kustom (Rp280.000)
+                    </button>
+                    <p id="styleHelperText" class="text-[11px] text-ink3 leading-relaxed">
+                        Pilih gaya lalu warna. Paket harga di bawah akan menyesuaikan otomatis sesuai kompleksitas desain.
+                    </p>
                 </div>
 
                 {{-- Pilihan Paket & Tingkat Desain --}}
@@ -693,7 +728,7 @@
                             <input type="radio" name="selected_package" value="Paket Basic - Rp50.000" class="peer sr-only"
                                    {{ str_contains(strtolower($selectedPackage ?? ''), 'basic') || (!$selectedPackage && !request('theme')) ? 'checked' : '' }}
                                    onchange="onPackageSelect(this.value)">
-                            <div class="p-3.5 rounded-2xl border-2 border-ink/15 bg-white text-center peer-checked:border-emerald-500 peer-checked:bg-emerald-50/50 transition h-full flex flex-col justify-between">
+                            <div id="pkgCard-basic" data-tier="basic" class="pkg-card p-3.5 rounded-2xl border-2 border-ink/15 bg-white text-center peer-checked:border-emerald-500 peer-checked:bg-emerald-50/50 transition h-full flex flex-col justify-between relative">
                                 <div>
                                     <span class="text-xs font-bold text-emerald-800 block">🟢 Basic</span>
                                     <b class="text-sm font-bold text-ink block mt-0.5">Rp50.000</b>
@@ -707,7 +742,7 @@
                             <input type="radio" name="selected_package" value="Paket Premium - Rp110.000" class="peer sr-only"
                                    {{ str_contains(strtolower($selectedPackage ?? ''), 'premium') ? 'checked' : '' }}
                                    onchange="onPackageSelect(this.value)">
-                            <div class="p-3.5 rounded-2xl border-2 border-ink/15 bg-white text-center peer-checked:border-blue-500 peer-checked:bg-blue-50/50 transition h-full flex flex-col justify-between">
+                            <div id="pkgCard-premium" data-tier="premium" class="pkg-card p-3.5 rounded-2xl border-2 border-ink/15 bg-white text-center peer-checked:border-blue-500 peer-checked:bg-blue-50/50 transition h-full flex flex-col justify-between relative">
                                 <div>
                                     <span class="text-xs font-bold text-blue-800 block">🔵 Premium</span>
                                     <b class="text-sm font-bold text-ink block mt-0.5">Rp110.000</b>
@@ -721,7 +756,7 @@
                             <input type="radio" name="selected_package" value="Paket Eksklusif - Rp180.000" class="peer sr-only"
                                    {{ str_contains(strtolower($selectedPackage ?? ''), 'eksklusif') ? 'checked' : '' }}
                                    onchange="onPackageSelect(this.value)">
-                            <div class="p-3.5 rounded-2xl border-2 border-ink/15 bg-white text-center peer-checked:border-brand peer-checked:bg-rose-50/50 transition h-full flex flex-col justify-between">
+                            <div id="pkgCard-eksklusif" data-tier="eksklusif" class="pkg-card p-3.5 rounded-2xl border-2 border-ink/15 bg-white text-center peer-checked:border-brand peer-checked:bg-rose-50/50 transition h-full flex flex-col justify-between relative">
                                 <div>
                                     <span class="text-xs font-bold text-brand block">🔴 Eksklusif</span>
                                     <b class="text-sm font-bold text-ink block mt-0.5">Rp180.000</b>
@@ -735,7 +770,7 @@
                             <input type="radio" name="selected_package" value="Paket Kustom - Rp280.000" class="peer sr-only"
                                    {{ str_contains(strtolower($selectedPackage ?? ''), 'kustom') || str_contains(strtolower($selectedPackage ?? ''), 'luxury') ? 'checked' : '' }}
                                    onchange="onPackageSelect(this.value)">
-                            <div class="p-3.5 rounded-2xl border-2 border-ink/15 bg-white text-center peer-checked:border-purple-500 peer-checked:bg-purple-50/50 transition h-full flex flex-col justify-between">
+                            <div id="pkgCard-kustom" data-tier="kustom" class="pkg-card p-3.5 rounded-2xl border-2 border-ink/15 bg-white text-center peer-checked:border-purple-500 peer-checked:bg-purple-50/50 transition h-full flex flex-col justify-between relative">
                                 <div>
                                     <span class="text-xs font-bold text-purple-800 block">✨ Kustom</span>
                                     <b class="text-sm font-bold text-ink block mt-0.5">Rp280.000</b>
@@ -759,8 +794,151 @@
                         </p>
                         <textarea name="custom_design_request" id="customDesignRequestInput" rows="2"
                                   placeholder="Contoh: Saya ingin tema perpaduan adat Bugis & modern dengan warna terracotta gold, ada animasi daun gugur, dan layout cover sinematik..."
-                                  class="w-full rounded-xl border border-purple-300 p-3 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                                  class="w-full rounded-xl border border-purple-300 p-3 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">{{ old('custom_design_request') }}</textarea>
+                        <input type="hidden" name="custom_design" id="customDesignHidden" value="{{ old('custom_design') }}">
                     </div>
+
+                    {{-- ============ STUDIO DESAIN KUSTOM (paket Rp280.000) ============ --}}
+                    <div id="kustomDesignStudio" class="hidden mt-3 p-4 rounded-2xl bg-white border-2 border-purple-300 space-y-4">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <b class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                                <span>🎛️</span> Studio Kustomisasi Desain
+                            </b>
+                            <button type="button" onclick="resetKustomStudio()"
+                                    class="px-3 py-1.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-bold hover:bg-purple-200">
+                                🔄 Reset ke Desain Bawaan Template
+                            </button>
+                        </div>
+
+                        {{-- 1. Warna --}}
+                        <div class="space-y-2">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-purple-800">1. Palet &amp; Warna</span>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <label class="space-y-1 block">
+                                    <span class="block text-[10px] text-ink3 font-semibold">Latar Halaman (cBg)</span>
+                                    <input type="color" id="kdColorBg" name="cBg" data-kustom="cBg" value="#F3F8FC" class="kustom-color w-full h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" aria-label="Latar Belakang (cBg)">
+                                </label>
+                                <label class="space-y-1 block">
+                                    <span class="block text-[10px] text-ink3 font-semibold">Kartu (cCard)</span>
+                                    <input type="color" id="kdColorCard" name="cCard" data-kustom="cCard" value="#FFFFFF" class="kustom-color w-full h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" aria-label="Permukaan Kartu (cCard)">
+                                </label>
+                                <label class="space-y-1 block">
+                                    <span class="block text-[10px] text-ink3 font-semibold">Aksen / Ornamen (cAcc)</span>
+                                    <input type="color" id="kdColorAccent" name="cAcc" data-kustom="cAcc" value="#1D6FA5" class="kustom-color w-full h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" aria-label="Aksen dan Ornamen (cAcc)">
+                                </label>
+                                <label class="space-y-1 block">
+                                    <span class="block text-[10px] text-ink3 font-semibold">Teks Utama (cTxt)</span>
+                                    <input type="color" id="kdColorText" name="cTxt" data-kustom="cTxt" value="#102A43" class="kustom-color w-full h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" aria-label="Teks Utama (cTxt)">
+                                </label>
+                            </div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="kdContrastBadge" class="hidden text-[10px] font-bold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
+                                    ⚠️ Kontras teks terlalu rendah
+                                </span>
+                                <button type="button" id="kdContrastFix" onclick="fixKustomContrast()"
+                                        class="hidden px-3 py-1.5 rounded-full bg-amber-500 text-white text-[10px] font-bold hover:bg-amber-600 active:scale-95 transition">
+                                    Perbaiki Kontras Otomatis
+                                </button>
+                            </div>
+                            <p id="kdContrastNote" class="hidden text-[10px] font-semibold text-emerald-700"></p>
+                        </div>
+
+                        {{-- 2. Gerbang --}}
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <label class="space-y-1 block">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-purple-800">2. Model Gerbang</span>
+                                <select id="kdGate" class="kustom-input w-full rounded-xl border border-ink/20 px-3 py-2 text-[11px] font-semibold bg-white">
+                                    <option value="">Ikut template</option>
+                                    <option value="gunungan">Adat Jawa — Gebyok &amp; Gunungan</option>
+                                    <option value="arch">Adat Sunda / Melengkung</option>
+                                    <option value="candi">Adat Nusantara — Candi Bentar</option>
+                                    <option value="mihrab">Islami — Mihrab</option>
+                                    <option value="straight">Minimalis / Straight</option>
+                                </select>
+                            </label>
+                            <label class="space-y-1 block">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-purple-800">4a. Pasangan Font</span>
+                                <select id="kdFont" class="kustom-input w-full rounded-xl border border-ink/20 px-3 py-2 text-[11px] font-semibold bg-white">
+                                    <option value="">Ikut template</option>
+                                    <option value="heritage">Royal Heritage Serif</option>
+                                    <option value="script">Romantic Script</option>
+                                    <option value="editorial">Modern Editorial</option>
+                                    <option value="islamic">Islamic Classic</option>
+                                </select>
+                            </label>
+                            <label class="space-y-1 block">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-purple-800">3a. Bentuk Partikel</span>
+                                <select id="kdParticle" class="kustom-input w-full rounded-xl border border-ink/20 px-3 py-2 text-[11px] font-semibold bg-white">
+                                    <option value="">Ikut template</option>
+                                    <option value="jasmine">Kuntum Melati</option>
+                                    <option value="petal">Kelopak Mawar</option>
+                                    <option value="firefly">Kunang-Kunang</option>
+                                    <option value="diamond">Serpihan Songket</option>
+                                    <option value="frangipani">Bunga Kamboja</option>
+                                    <option value="bokeh">Bokeh Lembut</option>
+                                    <option value="star">Bintang Islami</option>
+                                    <option value="sakura">Sakura</option>
+                                    <option value="off">Nonaktif</option>
+                                </select>
+                            </label>
+                            <label class="space-y-1 block">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-purple-800">3b. Intensitas Efek</span>
+                                <select id="kdIntensity" class="kustom-input w-full rounded-xl border border-ink/20 px-3 py-2 text-[11px] font-semibold bg-white">
+                                    <option value="0.7">Halus (0.7x)</option>
+                                    <option value="1" selected>Seimbang (1.0x)</option>
+                                    <option value="1.4">Dramatis (1.4x)</option>
+                                </select>
+                            </label>
+                            <label class="space-y-1 block">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-purple-800">4b. Bingkai Potret</span>
+                                <select id="kdFrame" class="kustom-input w-full rounded-xl border border-ink/20 px-3 py-2 text-[11px] font-semibold bg-white">
+                                    <option value="">Ikut template</option>
+                                    <option value="gunungan">Gunungan</option>
+                                    <option value="siger">Siger</option>
+                                    <option value="bagonjong">Bagonjong</option>
+                                    <option value="arch">Lengkung Klasik</option>
+                                    <option value="oval">Oval</option>
+                                    <option value="pill">Pil Modern</option>
+                                    <option value="octagon">Oktagon Art-Deco</option>
+                                    <option value="rect">Persegi</option>
+                                </select>
+                            </label>
+                            <label class="space-y-1 block">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-purple-800">6. Overlay Foto Sampul</span>
+                                <input type="range" id="kdOverlay" min="20" max="85" value="55" class="kustom-input w-full">
+                                <span class="block text-[10px] text-ink3"><b id="kdOverlayValue">55</b>% peredupan</span>
+                            </label>
+                        </div>
+
+                        {{-- 5. Seksi --}}
+                        <div class="space-y-1">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-purple-800">5. Seksi yang Ditampilkan</span>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                                @foreach(['story' => 'Kisah Perjalanan', 'gallery' => 'Galeri Foto', 'dresscode' => 'Dresscode', 'gift' => 'Amplop Digital', 'wishes' => 'Ucapan & Doa'] as $hideKey => $hideLabel)
+                                    <label class="flex items-center gap-1.5 text-[11px] text-ink2 font-semibold">
+                                        <input type="checkbox" class="kustom-section" value="{{ $hideKey }}" checked>
+                                        {{ $hideLabel }}
+                                    </label>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        {{-- 7. Label Tombol Gerbang --}}
+                        <div class="space-y-1">
+                            <label class="space-y-1 block">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-purple-800">7. Label Tombol Gerbang (cBtn)</span>
+                                <input type="text" id="kdGateLabel" name="cBtn" data-kustom="cBtn" class="kustom-input w-full rounded-xl border border-ink/20 px-3 py-2 text-[11px] font-semibold" placeholder="Buka Undangan">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-2 pt-2 border-t border-ink/10">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-ink2">Desain Sesuai Kategori Terpilih</label>
+                        <span id="quickTemplateCount" class="text-[10px] font-bold text-ink3 whitespace-nowrap">— desain</span>
+                    </div>
+                    <div id="quickTemplateStrip" class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"></div>
+                    <p class="text-[10px] text-ink3" id="quickTemplateHint">Geser untuk melihat desain lain pada bab &amp; sub-bab yang sama.</p>
                 </div>
 
                 {{-- Template Desain Aktif Card (Bisa diganti kapan saja via modal & dipreview) --}}
@@ -821,13 +999,10 @@
                            placeholder="Contoh: WALIMATUL 'URSY"
                            class="w-full rounded-2xl border border-ink/20 px-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
                     
-                    {{-- Quick Chip Selectors --}}
-                    <div class="flex flex-wrap gap-1.5 pt-1">
+                    {{-- Quick Chip Selectors: menyesuaikan bab yang dipilih --}}
+                    <div class="flex flex-wrap gap-1.5 pt-1" id="headingPresets">
                         <span class="text-[11px] text-ink3 self-center mr-1">Pilihan Cepat:</span>
-                        <button type="button" onclick="setHeading('WALIMATUL \'URSY')" class="px-2.5 py-1 rounded-full bg-sunk hover:bg-brand/10 text-[11px] font-semibold text-ink2">Walimatul 'Ursy</button>
-                        <button type="button" onclick="setHeading('THE WEDDING CELEBRATION OF')" class="px-2.5 py-1 rounded-full bg-sunk hover:bg-brand/10 text-[11px] font-semibold text-ink2">The Wedding</button>
-                        <button type="button" onclick="setHeading('HOLY MATRIMONY & RECEPTION')" class="px-2.5 py-1 rounded-full bg-sunk hover:bg-brand/10 text-[11px] font-semibold text-ink2">Holy Matrimony</button>
-                        <button type="button" onclick="setHeading('PAMASU-MASUON & RESEPSI')" class="px-2.5 py-1 rounded-full bg-sunk hover:bg-brand/10 text-[11px] font-semibold text-ink2">Adat Batak</button>
+                        <span class="text-[11px] text-ink3">Pilih bab dulu untuk melihat preset judul.</span>
                     </div>
                 </div>
 
@@ -851,7 +1026,7 @@
                             <input type="text" name="slug" id="slugInput" value="{{ old('slug') }}" placeholder="Contoh: rizky-amanda"
                                    class="w-full px-3 py-3 text-xs font-semibold focus:outline-none">
                         </div>
-                        <p class="text-[10px] text-ink3">Biarkan kosong untuk otomatis dibuat dari nama tokoh / mempelai.</p>
+                        <p id="slugHint" class="text-[10px] text-ink3">Biarkan kosong untuk otomatis dibuat dari nama tokoh / mempelai.</p>
                     </div>
                 </div>
 
@@ -872,16 +1047,31 @@
 
                 {{-- Kutipan / Ayat / Doa --}}
                 <div class="space-y-1.5 pt-2 border-t border-ink/10">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-ink2">Kutipan Ayat Suci / Kata Mutiara (Quote)</label>
+                    <label id="quoteSectionLabel" class="block text-xs font-bold uppercase tracking-wider text-ink2">Kutipan Ayat Suci / Kata Mutiara (Quote)</label>
                     <textarea name="quote" id="quoteInput" rows="3"
                               placeholder="Tuliskan kutipan ayat suci, mutiara kata, atau doa restu (Contoh: QS. Ar-Rum: 21)..."
                               class="w-full rounded-2xl border border-ink/20 p-4 text-xs focus:outline-none focus:ring-2 focus:ring-brand leading-relaxed">{{ old('quote') }}</textarea>
 
-                    <div class="flex flex-wrap gap-1.5 pt-1">
+                    <div id="quoteQuickChips" class="flex flex-wrap gap-1.5 pt-1">
                         <span class="text-[11px] text-ink3 self-center mr-1">Contoh Teks Cepat:</span>
                         <button type="button" onclick="setQuote('islamic')" class="px-2.5 py-1 rounded-full bg-sunk hover:bg-brand/10 text-[11px] font-semibold text-ink2">QS. Ar-Rum: 21</button>
                         <button type="button" onclick="setQuote('christian')" class="px-2.5 py-1 rounded-full bg-sunk hover:bg-brand/10 text-[11px] font-semibold text-ink2">1 Korintus 13:4-7</button>
                         <button type="button" onclick="setQuote('general')" class="px-2.5 py-1 rounded-full bg-sunk hover:bg-brand/10 text-[11px] font-semibold text-ink2">Puisi Romantis</button>
+                    </div>
+
+                    {{-- Pustaka kutipan: pilih dari daftar atau acak --}}
+                    <div class="flex items-center gap-1.5 pt-1.5">
+                        <div class="relative flex-1 min-w-0">
+                            <select id="quoteLibrarySelect" onchange="applyLibraryQuote(this.value)"
+                                    class="w-full rounded-xl border border-ink/20 px-3 py-2 text-[11px] font-semibold bg-white text-ink focus:outline-none focus:ring-2 focus:ring-brand appearance-none pr-8 cursor-pointer">
+                                <option value="">Pustaka kutipan…</option>
+                            </select>
+                            <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-ink3 text-[10px]">▾</span>
+                        </div>
+                        <button type="button" onclick="randomQuote()"
+                                class="shrink-0 px-3 py-2 rounded-xl bg-ink text-white text-[11px] font-bold hover:bg-ink/90 flex items-center gap-1">
+                            <span>🎲</span> Acak
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1044,27 +1234,47 @@
                     </div>
                 </div>
 
-                {{-- Keluarga 2 --}}
+                {{-- Keluarga 2 / Hubungan Masyarakat & Narahubung --}}
                 <div class="p-5 rounded-3xl bg-white border border-ink/15 shadow-sm space-y-4">
                     <b id="family2Title" class="text-xs font-bold uppercase tracking-wider text-ink block">Keluarga Mempelai Wanita</b>
                     
                     <div class="grid sm:grid-cols-2 gap-4">
-                        <div class="space-y-1.5">
-                            <label id="family2FatherLabel" class="block text-xs font-semibold text-ink2">Nama Ayah</label>
-                            <input type="text" name="bride_father" id="brideFatherInput" value="{{ old('bride_father') }}"
-                                   placeholder="Contoh: Bapak Ir. Suryo Broto"
-                                   class="w-full rounded-2xl border border-ink/20 px-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                        {{-- Kolom / Kontak 1 --}}
+                        <div class="space-y-3">
+                            <div class="space-y-1.5">
+                                <label id="family2FatherLabel" class="block text-xs font-semibold text-ink2">Nama Ayah</label>
+                                <input type="text" name="bride_father" id="brideFatherInput" value="{{ old('bride_father') }}"
+                                       placeholder="Contoh: Bapak Ir. Suryo Broto"
+                                       class="w-full rounded-2xl border border-ink/20 px-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>
+
+                            <div id="contactPhone1Wrap" class="hidden space-y-1.5">
+                                <label id="contactPhone1Label" class="block text-xs font-semibold text-ink2">Nomor HP / WhatsApp CP 1</label>
+                                <input type="tel" name="cp_phone_1" id="cpPhone1Input" value="{{ old('cp_phone_1') }}"
+                                       inputmode="tel" placeholder="Contoh: 0812 3456 7890"
+                                       class="w-full rounded-2xl border border-ink/20 px-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label id="family2MotherLabel" class="block text-xs font-semibold text-ink2">Nama Ibu</label>
-                            <input type="text" name="bride_mother" id="brideMotherInput" value="{{ old('bride_mother') }}"
-                                   placeholder="Contoh: Ibu Dewi Anggraini"
-                                   class="w-full rounded-2xl border border-ink/20 px-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                        {{-- Kolom / Kontak 2 --}}
+                        <div class="space-y-3">
+                            <div class="space-y-1.5">
+                                <label id="family2MotherLabel" class="block text-xs font-semibold text-ink2">Nama Ibu</label>
+                                <input type="text" name="bride_mother" id="brideMotherInput" value="{{ old('bride_mother') }}"
+                                       placeholder="Contoh: Ibu Dewi Anggraini"
+                                       class="w-full rounded-2xl border border-ink/20 px-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>
+
+                            <div id="contactPhone2Wrap" class="hidden space-y-1.5">
+                                <label id="contactPhone2Label" class="block text-xs font-semibold text-ink2">Nomor HP / WhatsApp CP 2</label>
+                                <input type="tel" name="cp_phone_2" id="cpPhone2Input" value="{{ old('cp_phone_2') }}"
+                                       inputmode="tel" placeholder="Contoh: 0857 1111 2233"
+                                       class="w-full rounded-2xl border border-ink/20 px-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                            </div>
                         </div>
                     </div>
 
-                    <div class="space-y-1.5">
+                    <div id="family2CityWrap" class="space-y-1.5">
                         <label id="family2CityLabel" class="block text-xs font-semibold text-ink2">Kota Asal / Domisili Keluarga Wanita</label>
                         <input type="text" name="bride_city" id="brideCityInput" value="{{ old('bride_city') }}"
                                placeholder="Contoh: Bandung / Yogyakarta"
@@ -1187,8 +1397,9 @@
                             </div>
                             <div class="space-y-1">
                                 <label class="block text-xs font-semibold text-ink2">Tautan Google Maps</label>
-                                <input type="url" name="event_1_maps_url" value="{{ old('event_1_maps_url') }}"
+                                <input type="text" inputmode="url" name="event_1_maps_url" value="{{ old('event_1_maps_url') }}"
                                        placeholder="Contoh: https://maps.app.goo.gl/..."
+onblur="normalizeMapsLink(this)"
                                        class="event-maps-input w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand bg-white">
                             </div>
                         </div>
@@ -1198,6 +1409,23 @@
                             <input type="text" name="event_1_address" value="{{ old('event_1_address') }}"
                                    placeholder="Contoh: Jl. Sisingamangaraja No. 1, Kebayoran Baru, Jakarta Selatan"
                                    class="event-address-input w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand bg-white">
+                        </div>
+
+                        <div class="space-y-1 sm:col-span-3">
+                            <label class="block text-xs font-semibold text-ink2">Dresscode Acara (Opsional)</label>
+                            <input type="text" name="event_1_dresscode" id="event1Dresscode" value="{{ old('event_1_dresscode') }}"
+                                   placeholder="Contoh: Batik Lengan Panjang / Kebaya Putih &amp; Sage Green"
+                                   class="event-dresscode-input w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                        </div>
+                        <div class="space-y-1 sm:col-span-3">
+                            <label class="block text-xs font-semibold text-ink2">Warna Dresscode</label>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <input type="color" class="event-dresscode-color w-9 h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" value="#1D6FA5" aria-label="Warna dresscode 1">
+                                <input type="color" class="event-dresscode-color w-9 h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" value="#C9A050" aria-label="Warna dresscode 2">
+                                <input type="color" class="event-dresscode-color w-9 h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" value="#FFFFFF" aria-label="Warna dresscode 3">
+                                <input type="color" class="event-dresscode-color w-9 h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" value="#2A2A26" aria-label="Warna dresscode 4">
+                                <span class="text-[10px] text-ink3">Pilih sampai 4 warna</span>
+                            </div>
                         </div>
                     </div>
 
@@ -1271,8 +1499,9 @@
                             </div>
                             <div class="space-y-1">
                                 <label class="block text-xs font-semibold text-ink2">Tautan Google Maps</label>
-                                <input type="url" name="event_2_maps_url" value="{{ old('event_2_maps_url') }}"
+                                <input type="text" inputmode="url" name="event_2_maps_url" value="{{ old('event_2_maps_url') }}"
                                        placeholder="Contoh: https://maps.app.goo.gl/..."
+onblur="normalizeMapsLink(this)"
                                        class="event-maps-input w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand bg-white">
                             </div>
                         </div>
@@ -1282,6 +1511,23 @@
                             <input type="text" name="event_2_address" value="{{ old('event_2_address') }}"
                                    placeholder="Contoh: Jl. TB Simatupang Kav. 1, Cilandak Timur, Jakarta Selatan"
                                    class="event-address-input w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand bg-white">
+                        </div>
+
+                        <div class="space-y-1 sm:col-span-3">
+                            <label class="block text-xs font-semibold text-ink2">Dresscode Acara (Opsional)</label>
+                            <input type="text" name="event_2_dresscode" id="event2Dresscode" value="{{ old('event_2_dresscode') }}"
+                                   placeholder="Contoh: Batik Lengan Panjang / Kebaya Putih &amp; Sage Green"
+                                   class="event-dresscode-input w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                        </div>
+                        <div class="space-y-1 sm:col-span-3">
+                            <label class="block text-xs font-semibold text-ink2">Warna Dresscode</label>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <input type="color" class="event-dresscode-color w-9 h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" value="#1D6FA5" aria-label="Warna dresscode 1">
+                                <input type="color" class="event-dresscode-color w-9 h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" value="#C9A050" aria-label="Warna dresscode 2">
+                                <input type="color" class="event-dresscode-color w-9 h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" value="#FFFFFF" aria-label="Warna dresscode 3">
+                                <input type="color" class="event-dresscode-color w-9 h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" value="#2A2A26" aria-label="Warna dresscode 4">
+                                <span class="text-[10px] text-ink3">Pilih sampai 4 warna</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1298,13 +1544,13 @@
             <div id="stepPanel5" class="step-panel space-y-6">
                 <div>
                     <span class="text-xs font-bold uppercase tracking-widest text-brand block mb-1">Langkah 5</span>
-                    <h2 class="font-serif text-2xl font-bold text-ink">Amplop Digital &amp; Tanda Kasih</h2>
+                    <h2 id="step5Title" class="font-serif text-2xl font-bold text-ink">Amplop Digital &amp; Tanda Kasih</h2>
                     <p id="step5Desc" class="text-xs text-ink2 mt-1">{{ $currentGalConf['step5Desc'] }}</p>
                 </div>
 
                 {{-- Rekening 1 --}}
                 <div class="p-5 rounded-3xl bg-white border border-ink/15 shadow-sm space-y-4">
-                    <b class="text-xs font-bold uppercase tracking-wider text-ink block">Rekening Bank 1 (Utama)</b>
+                    <b id="bankTitle1" class="text-xs font-bold uppercase tracking-wider text-ink block">Rekening Bank 1 (Utama)</b>
                     <div class="grid sm:grid-cols-3 gap-3">
                         <div class="space-y-1">
                             <label class="block text-xs font-semibold text-ink2">Pilihan Bank / e-Wallet</label>
@@ -1325,8 +1571,8 @@
                                    class="w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
                         </div>
                         <div class="space-y-1">
-                            <label class="block text-xs font-semibold text-ink2">Atas Nama Pemilik</label>
-                            <input type="text" name="bank_holder_1" value="{{ old('bank_holder_1') }}" placeholder="Contoh: Rizky Pratama"
+                            <label id="bankHolderLabel1" class="block text-xs font-semibold text-ink2">Atas Nama Pemilik</label>
+                            <input type="text" name="bank_holder_1" id="bankHolderInput1" value="{{ old('bank_holder_1') }}" placeholder="Contoh: Rizky Pratama"
                                    class="w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
                         </div>
                     </div>
@@ -1334,7 +1580,7 @@
 
                 {{-- Rekening 2 --}}
                 <div class="p-5 rounded-3xl bg-white border border-ink/15 shadow-sm space-y-4">
-                    <b class="text-xs font-bold uppercase tracking-wider text-ink block">Rekening Bank 2 (Opsional)</b>
+                    <b id="bankTitle2" class="text-xs font-bold uppercase tracking-wider text-ink block">Rekening Bank 2 (Opsional)</b>
                     <div class="grid sm:grid-cols-3 gap-3">
                         <div class="space-y-1">
                             <label class="block text-xs font-semibold text-ink2">Pilihan Bank / e-Wallet</label>
@@ -1354,8 +1600,8 @@
                                    class="w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
                         </div>
                         <div class="space-y-1">
-                            <label class="block text-xs font-semibold text-ink2">Atas Nama Pemilik</label>
-                            <input type="text" name="bank_holder_2" value="{{ old('bank_holder_2') }}" placeholder="Contoh: Amanda Putri Sastro"
+                            <label id="bankHolderLabel2" class="block text-xs font-semibold text-ink2">Atas Nama Pemilik</label>
+                            <input type="text" name="bank_holder_2" id="bankHolderInput2" value="{{ old('bank_holder_2') }}" placeholder="Contoh: Amanda Putri Sastro"
                                    class="w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
                         </div>
                     </div>
@@ -1367,6 +1613,15 @@
                     <textarea name="gift_address" rows="2" placeholder="Contoh: Jl. Bahagia Indah No. 12, Kebayoran Baru, Jakarta Selatan (Penerima: Rizky / 0812-3456-7890)"
                               class="w-full rounded-2xl border border-ink/20 p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand">{{ old('gift_address') }}</textarea>
                     <p class="text-[10px] text-ink3">Tamu dapat mengirim paket hadiah langsung ke alamat ini.</p>
+                </div>
+
+                {{-- Cerita Perjalanan (timeline) --}}
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-ink2">Cerita Perjalanan (Opsional)</label>
+                    <textarea name="story" id="storyInput" rows="4"
+                              placeholder="Satu baris = satu momen.&#10;Format: Tahun | Judul | Cerita&#10;Contoh:&#10;2022 | Awal Bertemu | Pertemuan pertama di kampus saat acara seminar.&#10;2025 | Lamaran | Keluarga besar berkumpul membawa cincin."
+                              class="w-full rounded-2xl border border-ink/20 p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand">{{ old('story', $currentTemplate['story'] ?? '') }}</textarea>
+                    <p class="text-[10px] text-ink3">Kalau dikosongkan, template memakai contoh cerita bawaan. Pisahkan dengan tanda <b>|</b>.</p>
                 </div>
 
                 {{-- Pesan Terima Kasih --}}
@@ -1387,16 +1642,70 @@
                     <p id="step6Desc" class="text-xs text-ink2 mt-1">{{ $currentGalConf['desc'] }}</p>
                 </div>
 
-                {{-- Pilihan Musik Latar --}}
+                {{-- Pilihan Musik Latar: pustaka atau unggah sendiri --}}
                 <div class="p-5 rounded-3xl bg-white border border-ink/15 shadow-sm space-y-3">
-                    <b id="musicSectionLabel" class="text-xs font-bold uppercase tracking-wider text-ink block">Pilihan Musik Latar (Autoplay Audio)</b>
-                    <select name="music_url" id="musicUrlSelect" class="w-full rounded-2xl border border-ink/20 px-4 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
-                        <option value="wedding-melody.wav" selected>♫ Beautiful Melody (Instrumental Bawaan)</option>
-                        <option value="https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3">♫ Melodi Akustik Syahdu &amp; Lembut</option>
-                        <option value="https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3">♫ Sweet Piano Melody</option>
-                        <option value="none">🔇 Nonaktifkan Musik (Tanpa Musik)</option>
-                    </select>
-                    <p class="text-[10px] text-ink3">Musik akan diputar secara otomatis saat tamu menekan tombol "Buka Undangan".</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <b id="musicSectionLabel" class="text-xs font-bold uppercase tracking-wider text-ink block">Musik Latar</b>
+                        <span class="text-[10px] font-bold text-brand">MP3 / WAV / M4A · maks 10 MB</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="music_source" value="library" class="peer sr-only" checked onchange="switchMusicSource('library')">
+                            <span class="flex items-center justify-center min-h-[42px] rounded-xl border-2 border-ink/15 text-[11px] font-bold text-ink2 peer-checked:border-brand peer-checked:bg-blush peer-checked:text-brand transition">🎵 Pilih dari Pustaka</span>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="music_source" value="upload" class="peer sr-only" onchange="switchMusicSource('upload')">
+                            <span class="flex items-center justify-center min-h-[42px] rounded-xl border-2 border-ink/15 text-[11px] font-bold text-ink2 peer-checked:border-brand peer-checked:bg-blush peer-checked:text-brand transition">⬆️ Unggah File Sendiri</span>
+                        </label>
+                    </div>
+
+                    <div id="musicLibraryBox" class="space-y-2">
+                        <div class="relative">
+                            <input id="musicSearch" type="search" placeholder="Cari musik…" oninput="filterMusicLibrary(this.value)"
+                                   class="w-full rounded-2xl border border-ink/20 pl-8 pr-3 py-2.5 text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] text-ink3">⌕</span>
+                        </div>
+
+                        <div id="musicLibraryList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[264px] overflow-y-auto pr-1">
+                            @foreach($musicLibrary as $i => $track)
+                                <label class="music-card cursor-pointer" data-name="{{ mb_strtolower($track['label'].' '.$track['mood']) }}">
+                                    <input type="radio" name="music_url" value="{{ $track['file'] }}" class="peer sr-only"
+                                           @checked($track['file'] === 'wedding-melody.wav' || ($i === 0 && ! in_array('wedding-melody.wav', array_column($musicLibrary, 'file'), true)))>
+                                    <span class="flex items-center gap-2 rounded-xl border-2 border-ink/12 px-2.5 py-2 peer-checked:border-brand peer-checked:bg-blush transition">
+                                        <span class="text-base leading-none">♫</span>
+                                        <span class="min-w-0 flex-1">
+                                            <b class="block text-[11px] font-bold text-ink truncate">{{ $track['label'] }}</b>
+                                            <small class="block text-[9.5px] font-semibold uppercase tracking-wider text-ink3">{{ $track['mood'] }}</small>
+                                        </span>
+                                        <button type="button" onclick="event.preventDefault(); playMusicTrack('{{ $track['url'] }}')"
+                                                class="shrink-0 w-7 h-7 rounded-full bg-ink/85 text-white text-[10px] grid place-items-center hover:bg-ink">▶</button>
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <p id="musicLibraryEmpty" class="hidden text-[11px] text-ink3">Tidak ada musik yang cocok.</p>
+                        <audio id="musicLibPreview" controls class="w-full hidden" style="height:36px;"></audio>
+                    </div>
+
+                    <div id="musicUploadBox" class="hidden space-y-2">
+                        <input type="file" name="music_file" id="musicFileInput" accept="audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/ogg" onchange="onMusicFileChange(this)"
+                               class="w-full rounded-2xl border border-dashed border-ink/25 px-4 py-3 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-3 file:py-1.5 file:text-[11px] file:font-bold file:text-white">
+                        <p id="musicFileName" class="text-[11px] text-ink3">Belum ada file dipilih.</p>
+                        <audio id="musicPreview" controls class="w-full hidden" style="height:36px;"></audio>
+                    </div>
+
+                    <div class="pt-2 border-t border-ink/10">
+                        <label class="space-y-1 block">
+                            <span class="block text-xs font-semibold text-ink2">Mulai Detik Ke- (Audio Start Offset)</span>
+                            <input type="number" name="audio_start" id="audioStartInput" min="0" max="600" value="{{ old('audio_start', 0) }}"
+                                   class="w-full sm:w-48 rounded-xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand"
+                                   placeholder="0">
+                            <span class="block text-[10px] text-ink3">Mulai putar audio dari detik ke- (misal 15 untuk langsung melewati intro).</span>
+                        </label>
+                    </div>
+
+                    <p class="text-[10px] text-ink3">Musik diputar otomatis saat tamu menekan tombol "Buka Undangan". Untuk format WAV, gunakan file di bawah 10 MB agar cepat dimuat.</p>
                 </div>
 
                 {{-- Upload Galeri Foto (Multiple Upload, Incremental, Reorder & Management) --}}
@@ -1509,6 +1818,7 @@
                             <input type="tel" name="customer_phone" id="customerPhoneInput" required value="{{ old('customer_phone') }}"
                                    placeholder="Contoh: 081234567890 atau 6281234567890"
                                    class="w-full rounded-2xl border border-amber-300 bg-white px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                            <p class="text-[10px] text-amber-800/90 leading-snug">Nomor ini juga menjadi tujuan tombol <b>“Kirim ke Pemberi Undangan”</b> saat tamu mengonfirmasi RSVP di undangan.</p>
                         </div>
                     </div>
                 </div>
@@ -1522,6 +1832,15 @@
                     <p class="text-xs text-emerald-800 max-w-lg mx-auto leading-relaxed">
                         Setelah menekan tombol di bawah, Anda akan diarahkan ke halaman pembayaran <b>Midtrans Payment Gateway</b> (QRIS, GoPay, ShopeePay, Virtual Account Bank). Begitu pembayaran selesai diverifikasi, undangan Anda <b>langsung aktif seketika tanpa perlu menunggu ACC admin</b> dan siap disebarkan!
                     </p>
+                </div>
+
+                {{-- Tombol uji: cek data pelanggan tanpa membuka pembayaran --}}
+                <div class="text-center space-y-1.5">
+                    <button type="button" onclick="testCustomerInput()"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-dashed border-ink/25 text-[11px] font-bold text-ink2 hover:border-brand hover:text-brand transition">
+                        <span>🧪</span> Tes Input Data Pelanggan
+                    </button>
+                    <p class="text-[10px] text-ink3">Melihat data yang akan dikirim pelanggan — tanpa membuka pembayaran Midtrans.</p>
                 </div>
             </div>
 
@@ -1568,6 +1887,34 @@
             <span>Live Preview</span>
             <span class="hidden sm:inline text-white/80 font-normal">| D'Karsa</span>
         </button>
+    </div>
+
+    <!-- ========================================================
+         MODAL TES INPUT PELANGGAN (tanpa pembayaran)
+    ======================================================== -->
+    <div id="testInputModal" class="fixed inset-0 z-[60] hidden bg-black/70 p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this)closeTestInput()">
+        <div class="mx-auto w-full max-w-lg my-6 rounded-3xl bg-white shadow-2xl border border-ink/10 overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-ink/10 bg-sunk/60">
+                <div>
+                    <h3 class="font-serif text-lg font-bold text-ink">Tes Input Data Pelanggan</h3>
+                    <p id="testInputSummary" class="text-[11px] text-ink3">Memeriksa isian formulir…</p>
+                </div>
+                <button type="button" onclick="closeTestInput()" class="w-9 h-9 rounded-full bg-white border border-ink/15 text-ink2 hover:text-brand">✕</button>
+            </div>
+            <div id="testInputBody" class="px-5 py-4 space-y-2 text-[11.5px]"></div>
+            <div class="px-5 py-3 border-t border-ink/10 bg-sunk/40 flex flex-wrap items-center justify-between gap-2">
+                <p class="text-[10px] text-ink3 leading-snug max-w-[190px]">
+                    Undangan tes ini <b>sementara</b> — dibuat dari data formulir, tanpa pembayaran. Bisa dihapus kapan saja.
+                </p>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" onclick="openTestInvitation()"
+                            class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1.5">
+                        <span>↗</span> Buka Undangan Tes
+                    </button>
+                    <button type="button" onclick="closeTestInput()" class="px-5 py-2 rounded-full bg-ink text-white text-[11px] font-bold">Tutup</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- ========================================================
@@ -1658,6 +2005,7 @@
                              data-category="{{ $tmpl['category'] }}"
                              data-subcat="{{ $tmpl['sub_category'] ?? '' }}"
                              data-tier="{{ $tmpl['tier'] }}"
+                             data-tiers="{{ implode(',', array_keys($tmpl['tiers'] ?? [$tmpl['tier'] => []])) }}"
                              data-price="{{ $tmpl['price'] }}"
                              data-package="{{ $tmpl['package_val'] }}"
                              data-eventcat="{{ $tmpl['category_label'] }}"
@@ -2010,8 +2358,116 @@
                 quoteEl.value = 'Kasih itu sabar; kasih itu murah hati; ia tidak cemburu. Ia tidak memegahkan diri dan tidak sombong. Kasih tidak berkesudahan. (1 Korintus 13:4, 8)';
             } else if (type === 'general') {
                 quoteEl.value = 'Dua jiwa yang bersatu, dua hati yang berpadu dalam ikatan cinta yang suci untuk melangkah bersama mengarungi perjalanan hidup selamanya.';
+            } else if (type === 'formal') {
+                quoteEl.value = 'Kami menghaturkan terima kasih atas perhatian dan kehadiran Bapak/Ibu dalam acara yang kami selenggarakan. Kehadiran Anda menjadi bagian penting dari kesuksesan acara ini.';
+            } else if (type === 'vision') {
+                quoteEl.value = 'Bersama kita tumbuh, berkolaborasi, dan menciptakan dampak yang nyata. Acara ini menjadi wadah untuk berbagi gagasan, memperkuat sinergi, dan merayakan capaian bersama.';
+            } else if (type === 'invite') {
+                quoteEl.value = 'Dengan hormat, kami mengundang Bapak/Ibu/Rekan-rekan sekalian untuk hadir dalam acara kami sebagai bentuk dukungan dan kerja sama yang berkelanjutan.';
+            } else if (type === 'birthday') {
+                quoteEl.value = 'Selamat bertambah usia! Semoga tahun baru ini membawa kebahagiaan, kesehatan, dan keberkahan bagi keluarga.';
+            } else if (type === 'wisuda') {
+                quoteEl.value = 'Hari ini adalah awal dari perjalanan baru. Ilmu yang diraih menjadi bekal untuk melangkah lebih jauh, mengabdi, dan memberi manfaat bagi sesama.';
+            } else if (type === 'aqiqah') {
+                quoteEl.value = 'Ya Allah, berkahilah anak ini dalam kehidupannya dan jadikanlah ia anak yang berbakti kepada kedua orang tua serta bermanfaat bagi agama dan bangsa.';
+            } else if (type === 'khitan') {
+                quoteEl.value = 'Semoga dengan menunaikan syariat khitan ini, ananda tumbuh menjadi anak yang shaleh, sehat, cerdas, dan taat kepada Allah SWT.';
+            } else if (type === 'tahlil') {
+                quoteEl.value = 'Ya Allah, ampunilah dosa-dosanya, limpahkanlah rahmat kepadanya, muliakanlah tempat tinggalnya, dan luaskanlah kuburnya.';
+            } else if (type === 'halal') {
+                quoteEl.value = 'Menjalin silaturahmi mempererat persaudaraan, membuka pintu rezeki, dan melapangkan umur yang penuh keberkahan.';
             }
+            quoteEl.dispatchEvent(new Event('input', { bubbles: true }));
         }
+
+        /* ---------- Pustaka kutipan (dipilih atau diacak) ---------- */
+        const QUOTE_LIBRARY = [
+            { group: 'Islami', label: 'QS. Ar-Rum: 21', text: 'Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang. (QS. Ar-Rum: 21)' },
+            { group: 'Islami', label: 'QS. Al-Baqarah: 187', text: 'Mereka adalah pakaian bagimu, dan kamu adalah pakaian bagi mereka. (QS. Al-Baqarah: 187)' },
+            { group: 'Islami', label: 'QS. Ar-Ra\'d: 28', text: 'Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram. (QS. Ar-Ra\'d: 28)' },
+            { group: 'Islami', label: 'QS. Al-Hujurat: 13', text: 'Sesungguhnya yang paling mulia di antara kamu di sisi Allah ialah orang yang paling bertakwa. (QS. Al-Hujurat: 13)' },
+            { group: 'Islami', label: 'Hadits riwayat Tirmidzi', text: 'Sebaik-baik kalian adalah yang paling baik akhlaknya terhadap keluarganya. (HR. Tirmidzi)' },
+            { group: 'Kristen', label: '1 Korintus 13:4-7', text: 'Kasih itu sabar; kasih itu murah hati; ia tidak cemburu. Ia tidak memegahkan diri dan tidak sombong. Ia tidak melakukan yang tidak sopan dan tidak mencari keuntungan diri sendiri. (1 Korintus 13:4-7)' },
+            { group: 'Kristen', label: 'Kejadian 2:24', text: 'Sebab itu seorang laki-laki akan meninggalkan ayahnya dan ibunya dan bersatu dengan isterinya, sehingga keduanya menjadi satu daging. (Kejadian 2:24)' },
+            { group: 'Kristen', label: 'Pengkhotbah 4:9', text: 'Berdua lebih baik dari pada seorang diri, karena mereka menerima upah yang baik dalam jerih payah mereka. (Pengkhotbah 4:9)' },
+            { group: 'Adat Nusantara', label: 'Pepatah Jawa', text: 'Rukun agawe santosa, crah agawe bubrah — hidup rukun membuat kuat, perpecahan membuat runtuh.' },
+            { group: 'Adat Nusantara', label: 'Pepatah Sunda', text: 'Silih asah, silih asih, silih asuh — saling mengasah, saling mengasihi, saling menjaga.' },
+            { group: 'Adat Nusantara', label: 'Pepatah Minang', text: 'Adat basandi syarak, syarak basandi Kitabullah — adat berlandaskan syariat, syariat berlandaskan Al-Qur\'an.' },
+            { group: 'Umum', label: 'Puisi Romantis', text: 'Dua jiwa yang bersatu, dua hati yang berpadu dalam ikatan cinta yang suci untuk melangkah bersama mengarungi perjalanan hidup selamanya.' },
+            { group: 'Umum', label: 'Kata Mutiara', text: 'Pernikahan bukan tentang menemukan orang yang sempurna, melainkan memilih orang yang tepat untuk menemani setiap langkah, dalam suka maupun duka.' },
+            { group: 'Umum', label: 'Harapan Ulang Tahun', text: 'Selamat bertambah usia! Semoga tahun baru ini membawa kebahagiaan, kesehatan, dan keberkahan bagi keluarga.' },
+            { group: 'Korporat', label: 'Kata Mutiara Formal', text: 'Kami menghaturkan terima kasih atas perhatian dan kehadiran Bapak/Ibu dalam acara yang kami selenggarakan. Kehadiran Anda menjadi bagian penting dari kesuksesan acara ini.' },
+            { group: 'Korporat', label: 'Visi & Misi Acara', text: 'Bersama kita tumbuh, berkolaborasi, dan menciptakan dampak yang nyata. Acara ini menjadi wadah untuk berbagi gagasan, memperkuat sinergi, dan merayakan capaian bersama.' },
+            { group: 'Korporat', label: 'Undangan Resmi', text: 'Dengan hormat, kami mengundang Bapak/Ibu/Rekan-rekan sekalian untuk hadir dalam acara kami sebagai bentuk dukungan dan kerja sama yang berkelanjutan.' },
+            { group: 'Korporat', label: 'Peluncuran Produk', text: 'Dengan bangga kami memperkenalkan inovasi terbaru kami. Mari saksikan bersama peluncuran produk ini sebagai langkah baru dalam perjalanan kami melayani Anda.' },
+            { group: 'Pendidikan', label: 'Kata Mutiara Wisuda', text: 'Hari ini adalah awal dari perjalanan baru. Ilmu yang diraih menjadi bekal untuk melangkah lebih jauh, mengabdi, dan memberi manfaat bagi sesama.' },
+            { group: 'Pendidikan', label: 'Ucapan Selamat Wisuda', text: 'Selamat atas kelulusan dan gelar yang diraih. Semoga langkah berikutnya dipenuhi keberkahan, kemudahan, dan kesempatan yang terbaik.' },
+            { group: 'Perayaan', label: 'Ucapan Syukur', text: 'Syukur kami panjatkan atas bertambahnya usia dan kebersamaan keluarga. Semoga senantiasa diberi kesehatan, kebahagiaan, dan umur yang bermanfaat.' },
+            { group: 'Aqiqah', label: 'Doa Buah Hati', text: 'Ya Allah, berkahilah anak ini dalam kehidupannya dan jadikanlah ia anak yang berbakti kepada kedua orang tua serta bermanfaat bagi agama dan bangsa.' },
+            { group: 'Khitanan', label: 'Doa Khitanan', text: 'Semoga dengan menunaikan syariat khitan ini, ananda tumbuh menjadi anak yang shaleh, sehat, cerdas, dan taat kepada Allah SWT.' },
+            { group: 'Tahlilan', label: 'Doa Tahlil & Arwah', text: 'Ya Allah, ampunilah dosa-dosanya, limpahkanlah rahmat kepadanya, muliakanlah tempat tinggalnya, dan luaskanlah kuburnya.' },
+            { group: 'Silaturahmi', label: 'Silaturahmi & Maaf', text: 'Menjalin silaturahmi mempererat persaudaraan, membuka pintu rezeki, dan melapangkan umur yang penuh keberkahan.' },
+        ];
+
+        let quoteLibraryGroups = null;
+
+        function rebuildQuoteLibrary(allowedGroups) {
+            quoteLibraryGroups = Array.isArray(allowedGroups) && allowedGroups.length ? allowedGroups : null;
+            const sel = document.getElementById('quoteLibrarySelect');
+            if (!sel) { return; }
+            sel.innerHTML = '<option value="">Pustaka kutipan…</option>';
+            sel.dataset.built = '0';
+            buildQuoteLibrary();
+        }
+
+        function buildQuoteLibrary() {
+            const sel = document.getElementById('quoteLibrarySelect');
+            if (!sel || sel.dataset.built === '1') { return; }
+            const allowed = (item) => !quoteLibraryGroups || quoteLibraryGroups.includes(item.group);
+            const pool = QUOTE_LIBRARY.map((item, index) => ({ ...item, index })).filter(allowed);
+            const groups = [...new Set(pool.map((q) => q.group))];
+            groups.forEach((group) => {
+                const og = document.createElement('optgroup');
+                og.label = group;
+                pool.forEach((q) => {
+                    if (q.group !== group) { return; }
+                    const opt = document.createElement('option');
+                    opt.value = String(q.index);
+                    opt.textContent = q.label;
+                    og.appendChild(opt);
+                });
+                sel.appendChild(og);
+            });
+            if (sel.options[0]) { sel.options[0].textContent = 'Pustaka kutipan (' + pool.length + ' pilihan)…'; }
+            sel.dataset.built = '1';
+        }
+
+        function fillQuote(text) {
+            const quoteEl = document.getElementById('quoteInput');
+            if (!quoteEl) { return; }
+            quoteEl.dataset.manualEdited = 'true';
+            quoteEl.value = text;
+            quoteEl.dispatchEvent(new Event('input', { bubbles: true }));
+            quoteEl.classList.add('ring-2', 'ring-brand');
+            setTimeout(() => quoteEl.classList.remove('ring-2', 'ring-brand'), 600);
+        }
+
+        function applyLibraryQuote(value) {
+            if (value === '' || value === null) { return; }
+            const item = QUOTE_LIBRARY[Number(value)];
+            if (item) { fillQuote(item.text); }
+        }
+
+        function randomQuote() {
+            const allowed = (item) => !quoteLibraryGroups || quoteLibraryGroups.includes(item.group);
+            const pool = QUOTE_LIBRARY.filter(allowed);
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            const sel = document.getElementById('quoteLibrarySelect');
+            if (sel) { sel.value = String(QUOTE_LIBRARY.indexOf(pick)); }
+            fillQuote(pick.text);
+        }
+
+        document.addEventListener('DOMContentLoaded', buildQuoteLibrary);
 
         // Data 6 Bab Kategori Undangan Beserta Sub-Pilihannya
         const categoryChaptersData = @json($categoryChapters);
@@ -2081,7 +2537,10 @@
                     { value: 'wedding-melody.wav', label: '♫ Beautiful Wedding Melody (Instrumental Romantis Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Romantic Wedding Acoustic (Gitar Akustik Lembut)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Sweet Wedding Piano (Alunan Piano Manis)' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             },
 
             'Tahlilan': {
@@ -2147,7 +2606,10 @@
                     { value: 'wedding-melody.wav', label: '♫ Alunan Dzikir & Sholawat Syahdu (Menenangkan Hati Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Instrumental Doa Religi Khidmat' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Alunan Melodi Tenang & Khusyuk' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             },
 
             'Khitanan': {
@@ -2213,7 +2675,10 @@
                     { value: 'wedding-melody.wav', label: '♫ Melodi Syukuran Khitan (Ceria & Syahdu Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Akustik Ceria Tradisional' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Alunan Riang Walimatul Khitan' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             },
 
             'Aqiqah': {
@@ -2279,7 +2744,10 @@
                     { value: 'wedding-melody.wav', label: '♫ Lullaby Kasih Buah Hati (Alunan Lembut Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Melodi Akustik Hangat Buah Hati' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Piano Manis Tasyakuran Aqiqah' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             },
 
             'Ulang Tahun': {
@@ -2345,7 +2813,10 @@
                     { value: 'wedding-melody.wav', label: '♫ Happy Birthday Instrumental (Melodi Ceria Pesta Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Akustik Ceria Semarak Pesta' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Melodi Manis Sweet Birthday' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             },
 
             'Halal Bihalal': {
@@ -2411,7 +2882,10 @@
                     { value: 'wedding-melody.wav', label: '♫ Instrumental Silaturahmi Fitri (Alunan Hangat Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Gambus & Akustik Suci Idul Fitri' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Harmoni Damai Kekeluargaan' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             },
 
             'Syukuran': {
@@ -2477,7 +2951,10 @@
                     { value: 'wedding-melody.wav', label: '♫ Instrumental Tasyakuran & Syukur (Alunan Harmonis Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Akustik Hangat Kebersamaan' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Piano Syahdu Tasyakuran' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             },
 
             'Keagamaan': {
@@ -2543,7 +3020,10 @@
                     { value: 'wedding-melody.wav', label: '♫ Alunan Sholawat & Dzikir Menenangkan (Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Instrumental Gambus Syahdu' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Harmoni Doa Khidmat' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             },
 
             'Wisuda': {
@@ -2609,7 +3089,10 @@
                     { value: 'wedding-melody.wav', label: '♫ Melodi Sukacita Kelulusan (Harmoni Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Akustik Semangat Masa Depan' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Piano Syukur Kelulusan' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             },
 
             'Acara Formal': {
@@ -2655,6 +3138,7 @@
                 family2FatherLabel: "Nama Humas / Contact Person 1",
                 family2MotherLabel: "Nama Contact Person 2",
                 family2CityLabel: "Nomor Narahubung / Info",
+                contactPhones: true,
 
                 // Step 4
                 event1Header: "🏛️ Acara 1: Sesi Utama / Seminar / Grand Opening",
@@ -2675,9 +3159,177 @@
                     { value: 'wedding-melody.wav', label: '♫ Instrumental Corporate Elegan (Audio Bawaan)' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-romantic-wedding-640.mp3', label: '♫ Ambient Musik Elegan & Modern' },
                     { value: 'https://assets.mixkit.co/music/preview/mixkit-wedding-piano-641.mp3', label: '♫ Harmoni Piano Formal & Tenang' }
-                ],
+                ,
+                    { value: 'celebration-melody.wav', label: '♫ Celebration Melody (Ceria & Festive)' },
+                    { value: 'islamic-melody.wav', label: '♫ Islamic Melody (Nada Islami)' },
+                    { value: 'lullaby-melody.wav', label: '♫ Lullaby Melody (Lembut untuk Bayi)' }],
             }
         };
+
+        /* ---------- Teks bantuan yang menyesuaikan template/kategori terpilih ---------- */
+        const CATEGORY_COPY = {
+            'Pernikahan': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama kedua mempelai.',
+                quoteLabel: 'Kutipan Ayat Suci / Kata Mutiara (Quote)',
+                quoteGroups: ['Islami', 'Kristen', 'Adat Nusantara', 'Umum'],
+                chips: [['islamic', 'QS. Ar-Rum: 21'], ['christian', '1 Korintus 13:4-7'], ['general', 'Puisi Romantis']],
+                bankTitle: 'Rekening Bank 1 (Mempelai Pria)',
+                bankHolderLabel: 'Atas Nama Mempelai Pria',
+                bankHolderPlaceholder: 'Contoh: Rizky Pratama',
+                bankTitle2: 'Rekening Bank 2 (Mempelai Wanita - Opsional)',
+                bankHolderLabel2: 'Atas Nama Mempelai Wanita',
+                bankHolderPlaceholder2: 'Contoh: Amanda Putri Sastro',
+                envelopeTitle: 'Amplop Digital & Tanda Kasih',
+                envelopeDesc: 'Kirimkan kado digital atau tanda kasih untuk kedua mempelai.',
+            },
+            'Ulang Tahun': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama yang berulang tahun.',
+                quoteLabel: 'Ucapan & Kata Mutiara (Quote)',
+                quoteGroups: ['Perayaan', 'Umum'],
+                chips: [['birthday', 'Harapan Ultah'], ['general', 'Ucapan Syukur']],
+                bankTitle: 'Rekening Kado 1 (Utama)',
+                bankHolderLabel: 'Atas Nama Yang Berulang Tahun',
+                bankHolderPlaceholder: 'Contoh: Nathan Dirgantara',
+                bankTitle2: 'Rekening Kado 2 (Orang Tua / Cadangan)',
+                bankHolderLabel2: 'Atas Nama Orang Tua / Penyelenggara',
+                bankHolderPlaceholder2: 'Contoh: Hendra Pratama',
+                envelopeTitle: 'Kado Digital & Tanda Kasih',
+                envelopeDesc: 'Kirimkan kado atau tanda kasih untuk yang berulang tahun.',
+            },
+            'Aqiqah': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama buah hati.',
+                quoteLabel: 'Doa Syukur & Kutipan (Quote)',
+                quoteGroups: ['Aqiqah', 'Islami', 'Umum'],
+                chips: [['aqiqah', 'Doa Buah Hati'], ['islamic', 'QS. Ar-Ra\'d: 28'], ['general', 'Doa Syukur']],
+                bankTitle: 'Rekening Tanda Kasih 1 (Ayah / Wali)',
+                bankHolderLabel: 'Atas Nama Ayah / Wali',
+                bankHolderPlaceholder: 'Contoh: Muhammad Yusuf',
+                bankTitle2: 'Rekening Tanda Kasih 2 (Ibu / Pendamping)',
+                bankHolderLabel2: 'Atas Nama Ibu / Pendamping',
+                bankHolderPlaceholder2: 'Contoh: Siti Fatimah',
+                envelopeTitle: 'Tanda Kasih & Kado Buah Hati',
+                envelopeDesc: 'Tanda kasih dan doa restu untuk ananda tercinta.',
+            },
+            'Khitanan': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama anak.',
+                quoteLabel: 'Doa & Kutipan Khitanan (Quote)',
+                quoteGroups: ['Khitanan', 'Islami', 'Umum'],
+                chips: [['khitan', 'Doa Khitanan'], ['islamic', 'QS. Ar-Ra\'d: 28'], ['general', 'Doa Syukur']],
+                bankTitle: 'Rekening Hadiah 1 (Ayah / Wali)',
+                bankHolderLabel: 'Atas Nama Ayah / Wali',
+                bankHolderPlaceholder: 'Contoh: Muhammad Yusuf',
+                bankTitle2: 'Rekening Hadiah 2 (Ibu / Pendamping)',
+                bankHolderLabel2: 'Atas Nama Ibu / Pendamping',
+                bankHolderPlaceholder2: 'Contoh: Siti Fatimah',
+                envelopeTitle: 'Tanda Kasih & Hadiah Khitanan',
+                envelopeDesc: 'Tanda kasih dan doa restu untuk putra kami tercinta.',
+            },
+            'Keagamaan': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama majelis / acara.',
+                quoteLabel: 'Kutipan Ayat Suci / Muhasabah (Quote)',
+                quoteGroups: ['Islami', 'Umum'],
+                chips: [['islamic', 'QS. Ar-Ra\'d: 28'], ['islamic', 'HR. Tirmidzi'], ['general', 'Doa Bersama']],
+                bankTitle: 'Rekening Infaq / Sedekah 1 (Utama)',
+                bankHolderLabel: 'Atas Nama Pengurus / Lembaga',
+                bankHolderPlaceholder: 'Contoh: Majelis Ta\'lim Al-Ikhlas',
+                bankTitle2: 'Rekening Infaq / Sedekah 2 (Opsional)',
+                bankHolderLabel2: 'Atas Nama Bendahara Majelis',
+                bankHolderPlaceholder2: 'Contoh: H. Ahmad Fauzi',
+                envelopeTitle: 'Infaq, Sedekah & Tanda Kasih',
+                envelopeDesc: 'Infaq dan sedekah jariyah untuk mendukung kelancaran kegiatan.',
+            },
+            'Tahlilan': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama almarhum / penyelenggara.',
+                quoteLabel: 'Doa Pengampunan & Tahlil (Quote)',
+                quoteGroups: ['Tahlilan', 'Islami'],
+                chips: [['tahlil', 'Doa Tahlil & Arwah'], ['islamic', 'QS. Ar-Ra\'d: 28']],
+                bankTitle: 'Rekening Sedekah 1 (Utama)',
+                bankHolderLabel: 'Atas Nama Keluarga Penyelenggara',
+                bankHolderPlaceholder: 'Contoh: Keluarga H. Ahmad Fauzi',
+                bankTitle2: 'Rekening Sedekah 2 (Opsional)',
+                bankHolderLabel2: 'Atas Nama Pendamping Keluarga',
+                bankHolderPlaceholder2: 'Contoh: Hj. Maryam Fauzi',
+                envelopeTitle: 'Sedekah Tahlilan & Tanda Kasih',
+                envelopeDesc: 'Fasilitas sedekah dan tanda kasih dari kerabat.',
+            },
+            'Halal Bihalal': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama komunitas / keluarga besar.',
+                quoteLabel: 'Kutipan Silaturahmi (Quote)',
+                quoteGroups: ['Silaturahmi', 'Islami', 'Umum'],
+                chips: [['halal', 'Silaturahmi'], ['islamic', 'HR. Tirmidzi'], ['general', 'Ucapan Syukur']],
+                bankTitle: 'Rekening Iuran / Partisipasi 1 (Utama)',
+                bankHolderLabel: 'Atas Nama Bendahara Acara',
+                bankHolderPlaceholder: 'Contoh: Bendahara Paguyuban',
+                bankTitle2: 'Rekening Cadangan 2 (Opsional)',
+                bankHolderLabel2: 'Atas Nama Koordinator Acara',
+                bankHolderPlaceholder2: 'Contoh: Koordinator Panitia',
+                envelopeTitle: 'Partisipasi & Tanda Kasih',
+                envelopeDesc: 'Iuran silaturahmi atau tanda kasih keluarga besar.',
+            },
+            'Syukuran': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama tuan rumah.',
+                quoteLabel: 'Doa Syukur & Kutipan (Quote)',
+                quoteGroups: ['Islami', 'Umum'],
+                chips: [['general', 'Doa Syukur'], ['islamic', 'QS. Ar-Ra\'d: 28']],
+                bankTitle: 'Rekening Tanda Syukur 1 (Utama)',
+                bankHolderLabel: 'Atas Nama Tuan Rumah',
+                bankHolderPlaceholder: 'Contoh: Budi Santoso',
+                bankTitle2: 'Rekening Cadangan 2 (Opsional)',
+                bankHolderLabel2: 'Atas Nama Pendamping',
+                bankHolderPlaceholder2: 'Contoh: Endang Rahayu',
+                envelopeTitle: 'Tanda Kasih & Doa Restu',
+                envelopeDesc: 'Kirimkan tanda kasih atau doa restu.',
+            },
+            'Wisuda': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama wisudawan.',
+                quoteLabel: 'Kutipan / Kata Mutiara Wisuda (Quote)',
+                quoteGroups: ['Pendidikan', 'Umum'],
+                chips: [['wisuda', 'Mutiara Wisuda'], ['invite', 'Ucapan Selamat']],
+                bankTitle: 'Rekening Hadiah 1 (Wisudawan)',
+                bankHolderLabel: 'Atas Nama Wisudawan / Wisudawati',
+                bankHolderPlaceholder: 'Contoh: Kevin Wijaya, S.T.',
+                bankTitle2: 'Rekening Hadiah 2 (Orang Tua / Opsional)',
+                bankHolderLabel2: 'Atas Nama Orang Tua / Pendamping',
+                bankHolderPlaceholder2: 'Contoh: Budi Wijaya',
+                envelopeTitle: 'Hadiah Digital & Tanda Kasih',
+                envelopeDesc: 'Berikan kemudahan bagi keluarga dan teman yang ingin mengirimkan hadiah wisuda.',
+            },
+            'Acara Formal': {
+                slugHint: 'Biarkan kosong untuk otomatis dibuat dari nama acara / instansi.',
+                quoteLabel: 'Kutipan Pembuka Acara / Sambutan Resmi (Quote)',
+                quoteGroups: ['Korporat'],
+                chips: [['formal', 'Kata Mutiara Formal'], ['vision', 'Visi & Misi Acara'], ['invite', 'Undangan Resmi']],
+                bankTitle: 'Rekening Pembayaran / Registrasi 1 (Utama)',
+                bankHolderLabel: 'Atas Nama Perusahaan / Instansi',
+                bankHolderPlaceholder: 'Contoh: PT D\'Karsa Solusi Digital',
+                bankTitle2: 'Rekening Pembayaran / Registrasi 2 (Opsional)',
+                bankHolderLabel2: 'Atas Nama Panitia / Bendahara',
+                bankHolderPlaceholder2: 'Contoh: Panitia Acara / Bendahara',
+                envelopeTitle: 'Registrasi & Rekening Resmi',
+                envelopeDesc: 'Nomor rekening resmi untuk registrasi tiket, tanda partisipasi, atau pembayaran acara.',
+            },
+        };
+
+        function categoryCopy(confKey, cat) {
+            return CATEGORY_COPY[confKey] || CATEGORY_COPY[cat] || CATEGORY_COPY['Pernikahan'];
+        }
+
+        /* Chip kutipan + pustaka disaring sesuai template acara yang dipilih. */
+        function renderQuotePresets(copy, confKey) {
+            const chips = document.getElementById('quoteQuickChips');
+            if (chips) {
+                chips.innerHTML = '<span class="text-[11px] text-ink3 self-center mr-1">Contoh Teks Cepat:</span>';
+                (copy.chips || []).forEach(([kind, label]) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'px-2.5 py-1 rounded-full bg-sunk hover:bg-brand/10 text-[11px] font-semibold text-ink2';
+                    btn.textContent = label;
+                    btn.addEventListener('click', () => setQuote(kind));
+                    chips.appendChild(btn);
+                });
+            }
+            rebuildQuoteLibrary(copy.quoteGroups || []);
+        }
 
         function updateCategoryTheme(cat, subCat = null) {
             let confKey = cat;
@@ -2716,6 +3368,34 @@
             }
             const slugInput = document.getElementById('slugInput');
             if (slugInput) slugInput.placeholder = 'Contoh: ' + conf.slugPlaceholder;
+
+            // Teks bantuan slug, label kutipan, chip & pustaka kutipan mengikuti template/kategori.
+            const copy = categoryCopy(confKey, cat);
+            const slugHint = document.getElementById('slugHint');
+            if (slugHint && copy.slugHint) slugHint.textContent = copy.slugHint;
+            const quoteLabel = document.getElementById('quoteSectionLabel');
+            if (quoteLabel && copy.quoteLabel) quoteLabel.textContent = copy.quoteLabel;
+            renderQuotePresets(copy, confKey);
+
+            // Label rekening & amplop mengikuti template acara.
+            const bank1Title = document.getElementById('bankTitle1');
+            if (bank1Title && copy.bankTitle) bank1Title.textContent = copy.bankTitle;
+            const bankHolderLabel = document.getElementById('bankHolderLabel1');
+            if (bankHolderLabel && copy.bankHolderLabel) bankHolderLabel.textContent = copy.bankHolderLabel;
+            const bankHolderInput = document.getElementById('bankHolderInput1');
+            if (bankHolderInput && copy.bankHolderPlaceholder) bankHolderInput.placeholder = copy.bankHolderPlaceholder;
+
+            const bank2Title = document.getElementById('bankTitle2');
+            if (bank2Title && copy.bankTitle2) bank2Title.textContent = copy.bankTitle2;
+            const bankHolderLabel2 = document.getElementById('bankHolderLabel2');
+            if (bankHolderLabel2 && copy.bankHolderLabel2) bankHolderLabel2.textContent = copy.bankHolderLabel2;
+            const bankHolderInput2 = document.getElementById('bankHolderInput2');
+            if (bankHolderInput2 && copy.bankHolderPlaceholder2) bankHolderInput2.placeholder = copy.bankHolderPlaceholder2;
+
+            const envelopeTitle = document.getElementById('step5Title');
+            if (envelopeTitle && copy.envelopeTitle) envelopeTitle.textContent = copy.envelopeTitle;
+            const envelopeDesc = document.getElementById('step5Desc');
+            if (envelopeDesc && copy.envelopeDesc) envelopeDesc.textContent = copy.envelopeDesc;
 
             // 2. Stepper Pills
             const stepPill2 = document.getElementById('stepPill2Text');
@@ -2798,6 +3478,15 @@
             const f2City = document.getElementById('family2CityLabel');
             if (f2City) f2City.textContent = conf.family2CityLabel;
 
+            // Acara formal: tiap narahubung punya nama + nomor CP sendiri (bukan satu kolom gabungan).
+            const contactPhones = !!conf.contactPhones;
+            const phone1Wrap = document.getElementById('contactPhone1Wrap');
+            if (phone1Wrap) phone1Wrap.classList.toggle('hidden', !contactPhones);
+            const phone2Wrap = document.getElementById('contactPhone2Wrap');
+            if (phone2Wrap) phone2Wrap.classList.toggle('hidden', !contactPhones);
+            const cityWrap = document.getElementById('family2CityWrap');
+            if (cityWrap) cityWrap.classList.toggle('hidden', contactPhones);
+
             // 8. Step 4 (Acara)
             const ev1Header = document.getElementById('event1HeaderTitle');
             if (ev1Header) ev1Header.textContent = conf.event1Header;
@@ -2839,7 +3528,7 @@
             const musicSectionLabel = document.getElementById('musicSectionLabel');
             if (musicSectionLabel && conf.musicLabel) musicSectionLabel.textContent = conf.musicLabel;
 
-            const musicSelect = document.getElementById('musicUrlSelect');
+        const musicSelect = document.getElementById('musicUrlSelect');
             if (musicSelect && conf.musicOptions && conf.musicOptions.length) {
                 const curVal = musicSelect.value;
                 musicSelect.innerHTML = '';
@@ -2865,6 +3554,409 @@
         // ========================================================
         // BAB & SUB-BAB CATEGORY SELECTION HANDLERS
         // ========================================================
+        document.addEventListener('DOMContentLoaded', () => { try { renderStyleColors(); } catch (e) {} try { renderHeadingPresets(document.querySelector('input[name="category"]:checked')?.value || 'Pernikahan'); } catch (e) {} try { renderQuickTemplateStrip(); } catch (e) {} });
+
+        // ===== Katalog harga & warna (L3 gaya + L4 palet) =====
+        const PRICING_CATALOG = @json(json_decode(file_get_contents(base_path('docs/template-pricing-catalog.json')), true) ?: []);
+
+        // Desain yang cocok dengan bab & sub-bab terpilih (picker cepat di atas kartu template).
+        const QUICK_TEMPLATES = @json($quickTemplates);
+
+        function quickCategoryState() {
+            const catName = document.querySelector('input[name="category"]:checked')?.value || '';
+            const chapter = (typeof categoryChaptersData !== 'undefined' && categoryChaptersData[catName]) ? categoryChaptersData[catName] : null;
+            const selectEl = document.getElementById('subCategorySelect');
+            // Sub-bab awal bisa tidak cocok dengan opsi katalog → pakai opsi pertama yang tersedia.
+            const sub = (selectEl && selectEl.value) ? selectEl.value : (selectEl?.options?.[0]?.value || '');
+            return { catName, babNo: chapter ? chapter.number : 0, sub };
+        }
+
+        function renderQuickTemplateStrip() {
+            const strip = document.getElementById('quickTemplateStrip');
+            if (!strip || !Array.isArray(QUICK_TEMPLATES)) return;
+
+            const state = quickCategoryState();
+            let list = QUICK_TEMPLATES.filter((t) => t.cat === state.catName);
+            if (state.sub) {
+                const bySub = list.filter((t) => t.sub === state.sub);
+                if (bySub.length) list = bySub;
+            }
+
+            const countEl = document.getElementById('quickTemplateCount');
+            if (countEl) countEl.textContent = list.length + ' desain';
+            const hint = document.getElementById('quickTemplateHint');
+            if (hint) {
+                hint.textContent = state.sub
+                    ? 'Menampilkan ' + list.length + ' desain untuk "' + state.sub + '".'
+                    : 'Geser untuk melihat desain lain pada bab yang sama.';
+            }
+
+            strip.innerHTML = list.slice(0, 16).map((t) => {
+                const on = t.name === currentSelectedTheme;
+                const safeName = String(t.name).replace(/'/g, "\\'");
+                return `<button type="button" onclick="selectTemplate('${safeName}', false); renderQuickTemplateStrip();"
+                    class="snap-start shrink-0 w-[88px] text-left rounded-xl overflow-hidden border bg-white transition ${on ? 'border-brand ring-2 ring-brand/30' : 'border-ink/12 hover:border-brand'}">
+                    <img src="${t.img}" alt="${t.name}" loading="lazy" class="w-full h-[64px] object-cover bg-sunk">
+                    <div class="p-1.5">
+                        <b class="block text-[9.5px] leading-tight text-ink line-clamp-2">${t.name}</b>
+                        <span class="block text-[8.5px] font-bold text-brand mt-0.5">${t.price}</span>
+                    </div>
+                </button>`;
+            }).join('') || '<p class="text-[11px] text-ink3 py-3">Belum ada desain untuk kategori ini.</p>';
+        }
+
+        const TIER_META = {
+            basic:     { label: 'Basic',     price: 50000,  radio: 'Paket Basic - Rp50.000' },
+            premium:   { label: 'Premium',   price: 110000, radio: 'Paket Premium - Rp110.000' },
+            eksklusif: { label: 'Eksklusif', price: 180000, radio: 'Paket Eksklusif - Rp180.000' },
+            kustom:    { label: 'Kustom',    price: 280000, radio: 'Paket Kustom - Rp280.000' },
+        };
+
+        let activeStyle = null;
+
+        function catalogForSub(sub) {
+            return PRICING_CATALOG.filter((item) => item.l2_subbab === sub);
+        }
+
+        function renderStyleColors() {
+            const selectEl = document.getElementById('subCategorySelect');
+            const sub = selectEl ? selectEl.value : null;
+            const pills = document.getElementById('stylePills');
+            const swatches = document.getElementById('colorSwatches');
+            const badge = document.getElementById('styleCountBadge');
+            if (!pills || !swatches || !sub) return;
+
+            const items = catalogForSub(sub);
+            const styleCounts = {};
+            items.forEach((i) => { styleCounts[i.l3_style] = (styleCounts[i.l3_style] || 0) + 1; });
+            const styles = Object.keys(styleCounts).sort((a, b) => styleCounts[b] - styleCounts[a]);
+            activeStyle = styles.includes(activeStyle) ? activeStyle : (styles[0] || null);
+
+            pills.innerHTML = styles.map((st) => {
+                const on = st === activeStyle;
+                return `<button type="button" onclick="pickStyle('${st.replace(/'/g, "\\'")}')"
+                    class="px-3.5 py-2 rounded-full text-[11px] font-bold border-2 transition ${on
+                        ? 'bg-brand text-white border-brand shadow-sm'
+                        : 'bg-white text-ink2 border-ink/15 hover:border-brand/50'}">${st}</button>`;
+            }).join('') || '<span class="text-[11px] text-ink3">Belum ada gaya untuk sub-bab ini.</span>';
+
+            const filtered = items.filter((i) => i.l3_style === activeStyle);
+            swatches.innerHTML = filtered.map((i) => {
+                const sw = (i.swatch_hex || []).filter(Boolean).slice(0, 3);
+                const dots = sw.map((hex) => `<span style="width:16px;height:16px;border-radius:999px;background:${hex};border:1px solid rgba(0,0,0,.12);display:inline-block"></span>`).join('');
+                const rec = i.recommended_tier === 'eksklusif' ? '🔴' : '🔵';
+                return `<button type="button" onclick="pickSwatch('${i.code}')" data-code="${i.code}"
+                    class="swatch-btn text-left p-2.5 rounded-xl border-2 border-ink/12 bg-white hover:border-brand/60 transition flex items-center gap-2.5">
+                    <span class="flex gap-1 shrink-0">${dots}</span>
+                    <span class="min-w-0 flex-1">
+                        <b class="block text-[11.5px] text-ink truncate">${i.l4_color_name}</b>
+                        <span class="block text-[10px] text-ink3">${i.code} • ${i.l3_style} ${rec}</span>
+                    </span>
+                </button>`;
+            }).join('');
+
+            if (badge) badge.textContent = `${styles.length} Gaya • ${items.length} Warna`;
+            const helper = document.getElementById('styleHelperText');
+            if (helper) helper.textContent = `Menampilkan ${items.length} pilihan warna untuk "${sub}". Klik warna untuk melihat pratinjau & rekomendasi paket.`;
+        }
+
+        function pickStyle(style) {
+            activeStyle = style;
+            renderStyleColors();
+        }
+
+        function selectedTier() {
+            const checked = document.querySelector('input[name="selected_package"]:checked');
+            if (!checked) return null;
+            return Object.keys(TIER_META).find((t) => TIER_META[t].radio === checked.value) || null;
+        }
+
+        // Pratinjau langsung memakai paket yang sedang dipilih, supaya beda Basic/Premium/Eksklusif/Kustom terlihat.
+        function withTier(url) {
+            const tier = selectedTier();
+            if (!tier) return url;
+            return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'tier=' + tier;
+        }
+
+        function pickSwatch(code) {
+            const item = PRICING_CATALOG.find((i) => i.code === code);
+            if (!item) return;
+
+            document.querySelectorAll('.swatch-btn').forEach((btn) => {
+                const on = btn.dataset.code === code;
+                btn.classList.toggle('border-brand', on);
+                btn.classList.toggle('ring-2', on);
+                btn.classList.toggle('ring-brand/30', on);
+                btn.classList.toggle('bg-blush/40', on);
+            });
+
+            const themeInput = document.getElementById('selectedThemeInput');
+            if (themeInput) themeInput.value = item.template_key;
+
+            const iframe = document.getElementById('builderLivePreviewIframe');
+            if (iframe) iframe.src = withTier(item.demo_url + '?preview=1');
+
+            applyTierRecommendation(item);
+        }
+
+        function applyTierRecommendation(item) {
+            const rec = item.recommended_tier || 'premium';
+            document.querySelectorAll('.pkg-card').forEach((card) => {
+                const tier = card.dataset.tier;
+                const isRec = tier === rec;
+                card.style.outline = isRec ? '3px solid #F59E0B' : 'none';
+                card.style.outlineOffset = isRec ? '2px' : '0';
+                let flag = card.querySelector('.pkg-rec-flag');
+                if (isRec && !flag) {
+                    flag = document.createElement('span');
+                    flag.className = 'pkg-rec-flag absolute -top-2 left-1/2 -translate-x-1/2 text-[8.5px] font-extrabold uppercase tracking-wider bg-amber-500 text-white px-2 py-0.5 rounded-full whitespace-nowrap';
+                    flag.textContent = '🔥 Direkomendasikan';
+                    card.appendChild(flag);
+                } else if (!isRec && flag) {
+                    flag.remove();
+                }
+            });
+
+            const basicInput = document.querySelector('input[name="selected_package"][value="Paket Basic - Rp50.000"]');
+            const basicCard = document.getElementById('pkgCard-basic');
+            const basicAvailable = !!(item.pricing_tiers && item.pricing_tiers.basic && item.pricing_tiers.basic.available);
+            if (basicInput && basicCard) {
+                basicInput.disabled = !basicAvailable;
+                basicCard.style.opacity = basicAvailable ? '1' : '.45';
+                basicCard.style.pointerEvents = basicAvailable ? 'auto' : 'none';
+                basicCard.title = basicAvailable ? '' : 'Versi Basic hanya statis tanpa gerbang 3D & amplop digital. Pilih Eksklusif untuk pengalaman penuh.';
+            }
+
+            const radio = document.querySelector(`input[name="selected_package"][value="${TIER_META[rec].radio}"]`);
+            if (radio) {
+                radio.checked = true;
+                onPackageSelect(radio.value);
+            }
+
+            const helper = document.getElementById('styleHelperText');
+            if (helper) {
+                helper.innerHTML = `Direkomendasikan <b>${TIER_META[rec].label} (Rp${TIER_META[rec].price.toLocaleString('id-ID')})</b> untuk ${item.l4_color_name} — ${item.l3_style}.`;
+            }
+        }
+
+        function selectCustomStyle() {
+            const kustom = document.querySelector('input[name="selected_package"][value="Paket Kustom - Rp280.000"]');
+            if (kustom) {
+                kustom.checked = true;
+                onPackageSelect(kustom.value);
+            }
+            document.querySelectorAll('.pkg-card').forEach((card) => {
+                card.style.outline = card.dataset.tier === 'kustom' ? '3px solid #7C3AED' : 'none';
+            });
+            const helper = document.getElementById('styleHelperText');
+            if (helper) helper.innerHTML = 'Mode <b>Kustom</b>: tim desain akan menyesuaikan warna, ornamen, dan struktur seksi sesuai permintaan (Rp280.000).';
+        }
+
+    /* ---------- Tes input pelanggan (tanpa pembayaran) ---------- */
+    function testCustomerInput() {
+        const val = (sel) => {
+            const el = document.querySelector(sel);
+            return el ? String(el.value || '').trim() : '';
+        };
+        const text = (sel) => {
+            const el = document.querySelector(sel);
+            return el ? String(el.textContent || '').trim() : '';
+        };
+
+        const categoryNow = (document.querySelector('input[name="category"]:checked')?.value
+            || val('select[name="category"]')
+            || 'Pernikahan');
+        const isWeddingCategory = categoryNow === 'Pernikahan';
+
+        /* Label tokoh mengikuti kategori/tema yang dipilih — pernikahan selalu dua mempelai. */
+        const PERSON_LABELS = {
+            'Pernikahan': 'Kedua Mempelai',
+            'Ulang Tahun': 'Nama Anak / Yang Berulang Tahun',
+            'Aqiqah': 'Nama Anak',
+            'Keagamaan': 'Nama Tokoh / Keluarga',
+            'Wisuda': 'Nama Wisudawan',
+            'Acara Formal': 'Nama Acara / Instansi',
+        };
+
+        const groomValue = val('#groomNameInput') || val('input[name="groom_name"]');
+        const brideValue = val('#brideNameInput') || val('input[name="bride_name"]');
+        const personRow = isWeddingCategory
+            ? {
+                label: PERSON_LABELS[categoryNow] || 'Kedua Mempelai',
+                value: [groomValue, brideValue].filter(Boolean).join(' & '),
+                required: true,
+                missing: (!groomValue || !brideValue),
+                hint: (!groomValue || !brideValue) ? 'Nama mempelai pria dan wanita wajib diisi' : '',
+            }
+            : {
+                label: PERSON_LABELS[categoryNow] || 'Nama Tokoh',
+                value: groomValue,
+                required: true,
+            };
+
+        const rows = [
+            { label: 'Template Terpilih', value: (typeof currentSelectedTheme !== 'undefined' ? currentSelectedTheme : '') || '-', required: false, highlight: true },
+            { label: 'Paket', value: (document.querySelector('input[name="selected_package"]:checked')?.value || (typeof selectedTier === 'function' ? selectedTier() : '') || '-'), required: false, highlight: true },
+            { label: 'Nama Pemesan', value: val('#customerNameInput') || val('input[name="customer_name"]'), required: true },
+            { label: 'Nomor WhatsApp', value: val('#customerPhoneInput') || val('input[name="customer_phone"]'), required: true },
+            { label: 'Kategori Acara', value: categoryNow, required: true },
+            { label: 'Sub-Kategori', value: (val('#hiddenSubCategoryInput') || document.getElementById('subCategorySelect')?.selectedOptions?.[0]?.textContent || '').trim(), required: false },
+
+            { label: 'Tanggal Acara', value: val('input[name="wedding_date"]'), required: true },
+            personRow,
+            { label: 'Slug Undangan', value: val('#slugInput'), required: false },
+            { label: 'Jumlah Acara', value: String(document.querySelectorAll('.event-card-item').length), required: false },
+            { label: 'Foto Galeri', value: String((typeof galleryDataUrls !== 'undefined' ? galleryDataUrls.length : 0)) + ' foto', required: false },
+            { label: 'Musik Latar', value: (document.querySelector('input[name="music_url"]:checked') || {}).value || (document.getElementById('musicFileInput')?.files?.[0]?.name || '-'), required: false },
+        ];
+
+        const missing = rows.filter((r) => r.required && (!r.value || r.value === '-' || r.missing));
+        const body = document.getElementById('testInputBody');
+        const summary = document.getElementById('testInputSummary');
+        if (!body || !summary) { return; }
+
+        body.innerHTML = rows.map((r) => {
+            const empty = r.required && (!r.value || r.value === '-' || r.missing);
+            const tone = empty ? 'border-red-300 bg-red-50' : (r.highlight ? 'border-brand/40 bg-blush' : 'border-ink/10 bg-sunk/30');
+            const note = r.hint ? `<span class="block text-[10px] font-normal text-red-600 mt-1">${r.hint}</span>` : '';
+            return `<div class="flex items-start justify-between gap-3 rounded-xl border ${tone} px-3 py-2">
+                <span class="text-ink3 font-semibold">${r.label}${r.required ? ' *' : ''}</span>
+                <span class="text-right font-bold ${empty ? 'text-red-600' : 'text-ink'} break-all">${r.value || 'kosong'}${note}</span>
+            </div>`;
+        }).join('');
+
+        summary.textContent = missing.length
+            ? `${missing.length} isian wajib belum lengkap: ${missing.map((m) => m.label).join(', ')}`
+            : 'Semua isian wajib terisi — data siap dikirim ke pelanggan.';
+
+        const modal = document.getElementById('testInputModal');
+        if (modal) { modal.classList.remove('hidden'); }
+    }
+
+    function closeTestInput() {
+        const modal = document.getElementById('testInputModal');
+        if (modal) { modal.classList.add('hidden'); }
+    }
+
+    /* URL undangan sementara dari data formulir (tanpa pembayaran).
+       Data dikirim ke server sekali, lalu pemakai hanya membagikan tautan pendek /p/{token}. */
+    function testInvitationPayload() {
+        const key = typeof getCanonicalTemplateKey === 'function'
+            ? getCanonicalTemplateKey(currentSelectedTheme)
+            : 'jawa-keraton-agung';
+        const params = typeof getLivePreviewParams === 'function' ? getLivePreviewParams() : new URLSearchParams();
+        params.set('preview', '1');
+        if (!params.get('to')) { params.set('to', 'Tamu Tes'); }
+        const tier = (window.state && window.state.tier) ? window.state.tier : (typeof selectedTier === 'function' ? selectedTier() : 'basic');
+        if (tier) { params.set('tier', tier); }
+        if (tier === 'kustom' && typeof collectKustomDesign === 'function') {
+            const cd = collectKustomDesign();
+            if (cd) {
+                params.set('custom_design', JSON.stringify(cd));
+            }
+        }
+
+        const flat = {};
+        params.forEach((value, name) => { flat[name] = value; });
+
+        return { template_key: key, params: flat };
+    }
+
+    async function testInvitationUrl() {
+        const res = await fetch('{{ route('invitation.preview.link') }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+            },
+            body: JSON.stringify(testInvitationPayload()),
+        });
+        if (!res.ok) { throw new Error('Gagal membuat tautan uji'); }
+        const data = await res.json();
+        return data.url;
+    }
+
+    async function openTestInvitation() {
+        const win = window.open('', '_blank');
+        const media = previewPhotoPayload();
+
+        const applyMedia = () => {
+            if (!win || !hasPreviewMedia(media)) { return; }
+            try { if (win.DKarsaApplyPreviewPhotos) { win.DKarsaApplyPreviewPhotos(media); } } catch (e) {}
+        };
+
+        try {
+            const url = await testInvitationUrl();
+            if (win) {
+                win.addEventListener('load', applyMedia);
+                win.location.replace(url);
+                setTimeout(applyMedia, 1200);
+            } else {
+                window.open(url, '_blank', 'noopener');
+            }
+        } catch (e) {
+            if (win) { win.close(); }
+            alert('Tautan uji gagal dibuat. Silakan coba lagi.');
+        }
+    }
+
+    /* Pustaka musik: putar contoh & cari cepat */
+    function playMusicTrack(url) {
+        const player = document.getElementById('musicLibPreview');
+        if (!player) return;
+        player.classList.remove('hidden');
+        player.src = url;
+        player.play().catch(() => {});
+    }
+
+    function filterMusicLibrary(query) {
+        const q = String(query || '').toLowerCase().trim();
+        let shown = 0;
+        document.querySelectorAll('#musicLibraryList .music-card').forEach((card) => {
+            const hit = !q || (card.dataset.name || '').includes(q);
+            card.classList.toggle('hidden', !hit);
+            if (hit) shown += 1;
+        });
+        const empty = document.getElementById('musicLibraryEmpty');
+        if (empty) empty.classList.toggle('hidden', shown > 0);
+    }
+
+    function onMusicFileChange(input) {
+        const nameEl = document.getElementById('musicFileName');
+        const prev = document.getElementById('musicPreview');
+        const file = input.files && input.files[0];
+        if (!file) { if (nameEl) nameEl.textContent = 'Belum ada file dipilih.'; if (prev) prev.classList.add('hidden'); return; }
+        const maxBytes = 10 * 1024 * 1024;
+        if (file.size > maxBytes) {
+            alert('Ukuran file musik melebihi 10 MB. Silakan pilih file yang lebih kecil.');
+            input.value = '';
+            if (nameEl) nameEl.textContent = 'Belum ada file dipilih.';
+            if (prev) prev.classList.add('hidden');
+            return;
+        }
+        if (nameEl) nameEl.textContent = file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+        if (prev) { prev.src = URL.createObjectURL(file); prev.classList.remove('hidden'); }
+    }
+
+        const HEADING_PRESETS = {
+            'Pernikahan': ["WALIMATUL 'URSY", 'THE WEDDING CELEBRATION OF', 'HOLY MATRIMONY & RECEPTION', 'PAMASU-MASUON & RESEPSI'],
+            'Ulang Tahun': ['HAPPY BIRTHDAY', 'SWEET SEVENTEEN', 'MILAD & SYUKURAN'],
+            'Aqiqah': ['AQIQAH & TASMIYAH', 'TASYAKURAN KELAHIRAN', 'WALIMATUL KHITAN'],
+            'Keagamaan': ['PENGAJIAN & DOA BERSAMA', 'MAULID NABI MUHAMMAD ﷺ', 'HALAL BIHALAL', 'WALIMATUS SAFAR'],
+            'Wisuda': ['WISUDA & SYUKURAN', 'GRADUATION CELEBRATION', 'KELULUSAN SEKOLAH'],
+            'Acara Formal': ['EXECUTIVE SUMMIT', 'GRAND OPENING', 'PRODUCT LAUNCH', 'COMPANY GATHERING'],
+        };
+
+        function renderHeadingPresets(catKey) {
+            const wrap = document.getElementById('headingPresets');
+            if (!wrap) return;
+            const list = HEADING_PRESETS[catKey] || HEADING_PRESETS['Pernikahan'];
+            wrap.innerHTML = '<span class="text-[11px] text-ink3 self-center mr-1">Pilihan Cepat:</span>' + list.map((t) =>
+                `<button type="button" onclick="setHeading('${t.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full bg-sunk hover:bg-brand/10 text-[11px] font-semibold text-ink2">${t}</button>`
+            ).join('');
+        }
+
         function onSelectCategoryChapter(catKey, subCat = null) {
             const chapter = categoryChaptersData[catKey];
             if (!chapter) return;
@@ -2897,6 +3989,7 @@
                 });
             }
 
+            renderHeadingPresets(catKey);
             onSubCategoryChange(targetSub, false);
             updateCategoryTheme(catKey, targetSub);
 
@@ -2952,6 +4045,7 @@
             if (!window._isRestoringDraft && typeof triggerAutoSave === 'function') {
                 triggerAutoSave();
             }
+            if (typeof renderQuickTemplateStrip === 'function') { renderQuickTemplateStrip(); }
 
             // Update Live preview display if element exists
             const prevSub = document.getElementById('prevSubCategoryDisplay');
@@ -2974,23 +4068,528 @@
             if (typeof updateLivePreviewContent === 'function') {
                 updateLivePreviewContent();
             }
+
+            activeStyle = null;
+            renderStyleColors();
         }
+
+        window.state = window.state || {};
 
         // Toggle Custom Request Box based on Package Selection
         function onPackageSelect(pkgVal) {
             const customBox = document.getElementById('customRequestBox');
+            const isKustom = pkgVal.toLowerCase().includes('kustom') || pkgVal.toLowerCase().includes('luxury');
             if (customBox) {
-                if (pkgVal.toLowerCase().includes('kustom') || pkgVal.toLowerCase().includes('luxury')) {
+                if (isKustom) {
                     customBox.classList.remove('hidden');
                 } else {
                     customBox.classList.add('hidden');
                 }
             }
 
+            state.tier = isKustom ? 'kustom' : (selectedTier() || 'basic');
+            document.documentElement.dataset.tier = state.tier;
+
+            // Studio desain hanya untuk paket Kustom.
+            const studio = document.getElementById('kustomDesignStudio');
+            if (studio) {
+                studio.classList.toggle('hidden', !isKustom);
+                if (isKustom) {
+                    syncKustomStudio();
+                    applyKustomConfig();
+                }
+            }
+
+            // Pratinjau mengikuti paket yang dipilih (Basic/Premium/Eksklusif/Kustom).
+            updateLivePreviewContent(true);
+
             if (!window._isRestoringDraft && typeof triggerAutoSave === 'function') {
                 triggerAutoSave();
             }
         }
+
+        /* ================= Studio Kustom (paket Rp280.000) ================= */
+        function kustomStudioElement(id) { return document.getElementById(id); }
+
+        function collectKustomConfig() {
+            const bg = kustomStudioElement('kdColorBg')?.value || '#F3F8FC';
+            const card = kustomStudioElement('kdColorCard')?.value || '#FFFFFF';
+            const accent = kustomStudioElement('kdColorAccent')?.value || '#1D6FA5';
+            const text = kustomStudioElement('kdColorText')?.value || '#102A43';
+            const gate = kustomStudioElement('kdGate')?.value || '';
+            const particle = kustomStudioElement('kdParticle')?.value || '';
+            const spd = kustomStudioElement('kdIntensity')?.value || '1';
+            const font = kustomStudioElement('kdFont')?.value || '';
+            const frame = kustomStudioElement('kdFrame')?.value || '';
+            const overlay = kustomStudioElement('kdOverlay')?.value || '55';
+            const btn = kustomStudioElement('kdGateLabel')?.value || '';
+            const hide = Array.from(document.querySelectorAll('.kustom-section'))
+                .filter((box) => !box.checked)
+                .map((box) => box.value)
+                .join(',');
+            const cov = document.getElementById('coverPhotoPreview')?.src || '';
+
+            return {
+                tier: 'kustom',
+                cBg: bg,
+                cCard: card,
+                cAcc: accent,
+                cTxt: text,
+                cGate: gate,
+                cPart: particle,
+                cSpd: spd,
+                cFont: font,
+                cFrame: frame,
+                cHide: hide,
+                cCov: cov,
+                cOvr: overlay,
+                cBtn: btn
+            };
+        }
+
+        function applyKustomConfig(cfg) {
+            const config = cfg || collectKustomConfig();
+            state.tier = 'kustom';
+            document.documentElement.dataset.tier = 'kustom';
+
+            const iframe = document.getElementById('builderLivePreviewIframe');
+            if (iframe && iframe.contentWindow) {
+                iframe.contentWindow.postMessage({
+                    type: 'APPLY_KUSTOM_CONFIG',
+                    config: config
+                }, '*');
+            }
+        }
+
+        /** Kumpulkan semua nilai studio jadi satu objek untuk parameter custom_design. */
+        function collectKustomDesign() {
+            const studio = kustomStudioElement('kustomDesignStudio');
+            if (!studio || studio.classList.contains('hidden')) { return null; }
+
+            const colors = {
+                bg: kustomStudioElement('kdColorBg')?.value || '',
+                card: kustomStudioElement('kdColorCard')?.value || '',
+                accent: kustomStudioElement('kdColorAccent')?.value || '',
+                text: kustomStudioElement('kdColorText')?.value || '',
+            };
+
+            const hide = Array.from(document.querySelectorAll('.kustom-section'))
+                .filter((box) => !box.checked)
+                .map((box) => box.value);
+
+            return {
+                colors: colors,
+                gate: kustomStudioElement('kdGate')?.value || '',
+                particle: kustomStudioElement('kdParticle')?.value || '',
+                intensity: parseFloat(kustomStudioElement('kdIntensity')?.value || '1') || 1,
+                font: kustomStudioElement('kdFont')?.value || '',
+                frame: kustomStudioElement('kdFrame')?.value || '',
+                overlay: parseInt(kustomStudioElement('kdOverlay')?.value || '55', 10) || 55,
+                gate_label: kustomStudioElement('kdGateLabel')?.value || '',
+                quote_text: document.getElementById('quoteInput')?.value || '',
+                quote_source: '',
+                audio_url: (document.querySelector('input[name="music_url"]:checked')?.value || ''),
+                audio_start: parseInt(document.getElementById('audioStartInput')?.value || '0', 10) || 0,
+                hide: hide,
+            };
+        }
+
+        function luminanceOf(hex) {
+            const value = String(hex || '').replace('#', '');
+            if (value.length !== 6) { return 0.5; }
+            const channel = (index) => {
+                const c = parseInt(value.substr(index, 2), 16) / 255;
+                return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+        }
+
+        function contrastRatio(a, b) {
+            const la = luminanceOf(a);
+            const lb = luminanceOf(b);
+            const light = Math.max(la, lb);
+            const dark = Math.min(la, lb);
+            return (light + 0.05) / (dark + 0.05);
+        }
+
+        /** Guardrail keterbacaan: teks diuji pada latar halaman DAN kartu, aksen pada latar halaman. */
+        function kustomContrastProblems() {
+            const bg = kustomStudioElement('kdColorBg')?.value || '#FFFFFF';
+            const card = kustomStudioElement('kdColorCard')?.value || bg;
+            const text = kustomStudioElement('kdColorText')?.value || '#102A43';
+            const accent = kustomStudioElement('kdColorAccent')?.value || '#1D6FA5';
+            const problems = [];
+            if (contrastRatio(bg, text) < 4.5) { problems.push('teks di latar'); }
+            if (contrastRatio(card, text) < 4.5) { problems.push('teks di kartu'); }
+            if (contrastRatio(bg, accent) < 3) { problems.push('aksen'); }
+            return problems;
+        }
+
+        function checkKustomContrast() {
+            const problems = kustomContrastProblems();
+            const low = problems.length > 0;
+            const badge = kustomStudioElement('kdContrastBadge');
+            const fix = kustomStudioElement('kdContrastFix');
+            if (badge) {
+                badge.classList.toggle('hidden', !low);
+                if (low) { badge.textContent = '⚠️ Kontras ' + problems.join(' & ') + ' terlalu rendah'; }
+            }
+            if (fix) { fix.classList.toggle('hidden', !low); }
+            return low;
+        }
+
+        /** Warna teks yang aman di dua latar (halaman + kartu), paling dekat dengan pilihan awal. */
+        function pickReadableText(bg, card, seed) {
+            const candidates = [];
+            const bases = seed && /^#[0-9a-fA-F]{6}$/.test(seed) ? [seed] : [];
+            bases.push('#102A43', '#141311', '#0B1220', '#334155', '#6B7280', '#F1F5F9', '#F8FAFC', '#FFFFFF');
+            bases.forEach((base) => {
+                const target = luminanceOf(base) > 0.45 ? '#000000' : '#FFFFFF';
+                candidates.push(base);
+                for (let step = 1; step <= 10; step++) {
+                    const value = String(base).replace('#', '');
+                    const tgt = target.replace('#', '');
+                    const mix = [0, 2, 4].map((i) => {
+                        const a = parseInt(value.substr(i, 2), 16);
+                        const b = parseInt(tgt.substr(i, 2), 16);
+                        return Math.round(a + (b - a) * (step / 10)).toString(16).padStart(2, '0');
+                    }).join('');
+                    candidates.push('#' + mix);
+                }
+            });
+            let best = candidates[0];
+            let bestScore = -1;
+            candidates.forEach((cand) => {
+                const score = Math.min(contrastRatio(cand, bg), contrastRatio(cand, card));
+                if (score > bestScore) { bestScore = score; best = cand; }
+            });
+            return best;
+        }
+
+        function mixHex(from, to, ratio) {
+            const a = String(from || '#000000').replace('#', '');
+            const b = String(to || '#FFFFFF').replace('#', '');
+            if (a.length !== 6 || b.length !== 6) { return from; }
+            const out = [0, 2, 4].map((i) => {
+                const x = parseInt(a.substr(i, 2), 16);
+                const y = parseInt(b.substr(i, 2), 16);
+                return Math.round(x + (y - x) * ratio).toString(16).padStart(2, '0');
+            }).join('');
+            return '#' + out;
+        }
+
+        /**
+         * Perbaiki kontras otomatis: WCAG AA Terpenuhi secara presisi.
+         * Menguji kontras teks terhadap latar (>=4.5), kartu (>=4.5), dan aksen (>=3.0).
+         * Menyesuaikan teks, latar, atau kartu secara harmonis sepanjang hue warna yang dipilih
+         * sehingga seluruh persyaratan kontras terpenuhi dan badge peringatan hilang.
+         */
+        function fixKustomContrast() {
+            const bgInput = kustomStudioElement('kdColorBg');
+            const cardInput = kustomStudioElement('kdColorCard');
+            const textInput = kustomStudioElement('kdColorText');
+            const accentInput = kustomStudioElement('kdColorAccent');
+            if (!bgInput || !textInput) { return; }
+
+            let bg = bgInput.value || '#FFFFFF';
+            let card = cardInput?.value || bg;
+            let text = textInput.value || '#102A43';
+            let accent = accentInput?.value || '#1D6FA5';
+            const changes = [];
+
+            // 1. Cek apakah penggantian teks sederhana (hitam / putih) mencukupi kedua sisi
+            if (contrastRatio(bg, '#FFFFFF') >= 4.5 && contrastRatio(card, '#FFFFFF') >= 4.5) {
+                text = '#FFFFFF';
+                changes.push('teks');
+            } else if (contrastRatio(bg, '#0F172A') >= 4.5 && contrastRatio(card, '#0F172A') >= 4.5) {
+                text = '#0F172A';
+                changes.push('teks');
+            } else {
+                // Tentukan preferensi dark/light berdasarkan kartu atau teks saat ini
+                const isDarkPreferred = luminanceOf(card) < 0.45 || luminanceOf(text) > 0.45;
+                if (isDarkPreferred) {
+                    text = '#FFFFFF';
+                    changes.push('teks');
+                    // Gelapkan latar halaman hingga kontras dengan teks putih >= 4.55
+                    for (let i = 0; i < 25 && contrastRatio(bg, text) < 4.55; i++) {
+                        bg = mixHex(bg, '#040B17', 0.12);
+                    }
+                    changes.push('latar');
+                    // Gelapkan kartu bila belum memenuhi kontras dengan teks putih
+                    for (let i = 0; i < 25 && contrastRatio(card, text) < 4.55; i++) {
+                        card = mixHex(card, '#040B17', 0.12);
+                    }
+                    if (cardInput && card !== cardInput.value) changes.push('kartu');
+                } else {
+                    text = '#0F172A';
+                    changes.push('teks');
+                    // Terangkan latar halaman hingga kontras dengan teks gelap >= 4.55
+                    for (let i = 0; i < 25 && contrastRatio(bg, text) < 4.55; i++) {
+                        bg = mixHex(bg, '#FFFFFF', 0.12);
+                    }
+                    changes.push('latar');
+                    // Terangkan kartu bila belum memenuhi kontras dengan teks gelap
+                    for (let i = 0; i < 25 && contrastRatio(card, text) < 4.55; i++) {
+                        card = mixHex(card, '#FFFFFF', 0.12);
+                    }
+                    if (cardInput && card !== cardInput.value) changes.push('kartu');
+                }
+            }
+
+            // 2. Periksa kembali kartu terhadap teks (safety check)
+            if (contrastRatio(card, text) < 4.5) {
+                const target = luminanceOf(text) > 0.5 ? '#000000' : '#FFFFFF';
+                for (let i = 0; i < 25 && contrastRatio(card, text) < 4.55; i++) {
+                    card = mixHex(card, target, 0.12);
+                }
+                changes.push('kartu');
+            }
+
+            // 3. Aksen terhadap latar minimal 3.0:1
+            if (contrastRatio(bg, accent) < 3.0) {
+                const target = luminanceOf(bg) < 0.45 ? '#FFFFFF' : '#0F172A';
+                for (let i = 0; i < 25 && contrastRatio(bg, accent) < 3.05; i++) {
+                    accent = mixHex(accent, target, 0.15);
+                }
+                changes.push('aksen');
+            }
+
+            // Terapkan nilai ke input
+            bgInput.value = bg;
+            bgInput.dispatchEvent(new Event('input', { bubbles: true }));
+            if (cardInput) {
+                cardInput.value = card;
+                cardInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            textInput.value = text;
+            textInput.dispatchEvent(new Event('input', { bubbles: true }));
+            if (accentInput) {
+                accentInput.value = accent;
+                accentInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            if (typeof syncKustomStudio === 'function') {
+                syncKustomStudio();
+            } else {
+                applyKustomConfig();
+                checkKustomContrast();
+            }
+
+            const note = kustomStudioElement('kdContrastNote');
+            if (note) {
+                note.textContent = '✓ Kontras berhasil disesuaikan (' + [...new Set(changes)].join(', ') + ') — WCAG AA Terpenuhi';
+                note.classList.remove('hidden');
+                clearTimeout(window.__kdContrastNoteT);
+                window.__kdContrastNoteT = setTimeout(() => note.classList.add('hidden'), 6000);
+            }
+        }
+
+        function syncKustomStudio() {
+            applyKustomConfig();
+            updateLivePreviewContent(false);
+            checkKustomContrast();
+        }
+
+        function resetKustomStudio() {
+            const defaults = {
+                kdColorBg: '#F3F8FC', kdColorCard: '#FFFFFF', kdColorAccent: '#1D6FA5', kdColorText: '#102A43',
+                kdGate: '', kdParticle: '', kdIntensity: '1', kdFont: '', kdFrame: '',
+                kdOverlay: '55', kdGateLabel: '',
+            };
+            Object.entries(defaults).forEach(([id, value]) => {
+                const el = kustomStudioElement(id);
+                if (el) { el.value = value; }
+            });
+            document.querySelectorAll('.kustom-section').forEach((box) => { box.checked = true; });
+            const overlayLabel = kustomStudioElement('kdOverlayValue');
+            if (overlayLabel) { overlayLabel.textContent = '55'; }
+            checkKustomContrast();
+            syncKustomStudio();
+            applyKustomConfig();
+        }
+
+        function bindDresscodeLiveSync() {
+            const ev2Inp = document.getElementById('event2Dresscode');
+            if (ev2Inp) {
+                ev2Inp.addEventListener('input', () => {
+                    const val = ev2Inp.value.trim();
+                    const iframe = document.getElementById('builderLivePreviewIframe');
+                    if (iframe && iframe.contentWindow) {
+                        try {
+                            const badge = iframe.contentWindow.document.getElementById('event-2-dresscode-badge');
+                            if (badge) {
+                                badge.style.display = val ? 'inline-flex' : 'none';
+                                badge.classList.toggle('hidden', !val);
+                                const txt = badge.querySelector('.dresscode-text');
+                                if (txt) txt.textContent = val;
+                                else badge.textContent = '👔 Dresscode: ' + val;
+                            }
+                        } catch (e) {}
+                        iframe.contentWindow.postMessage({
+                            type: 'UPDATE_EVENT_DRESSCODE',
+                            eventIndex: 2,
+                            dresscode: val
+                        }, '*');
+                    }
+                    updateLivePreviewContent(false);
+                });
+            }
+
+            const ev1Inp = document.getElementById('event1Dresscode');
+            if (ev1Inp) {
+                ev1Inp.addEventListener('input', () => {
+                    const val = ev1Inp.value.trim();
+                    const iframe = document.getElementById('builderLivePreviewIframe');
+                    if (iframe && iframe.contentWindow) {
+                        try {
+                            const badge = iframe.contentWindow.document.getElementById('event-1-dresscode-badge');
+                            if (badge) {
+                                badge.style.display = val ? 'inline-flex' : 'none';
+                                badge.classList.toggle('hidden', !val);
+                                const txt = badge.querySelector('.dresscode-text');
+                                if (txt) txt.textContent = val;
+                                else badge.textContent = '👔 Dresscode: ' + val;
+                            }
+                        } catch (e) {}
+                        iframe.contentWindow.postMessage({
+                            type: 'UPDATE_EVENT_DRESSCODE',
+                            eventIndex: 1,
+                            dresscode: val
+                        }, '*');
+                    }
+                    updateLivePreviewContent(false);
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const initialTier = selectedTier() || 'basic';
+            state.tier = initialTier;
+            document.documentElement.dataset.tier = initialTier;
+
+            bindDresscodeLiveSync();
+
+            const studio = kustomStudioElement('kustomDesignStudio');
+            if (studio) {
+                const pkg = document.querySelector('input[name="selected_package"]:checked')?.value || '';
+                if (/kustom|luxury/i.test(pkg)) {
+                    studio.classList.remove('hidden');
+                    state.tier = 'kustom';
+                    document.documentElement.dataset.tier = 'kustom';
+                }
+
+                studio.addEventListener('input', () => {
+                    checkKustomContrast();
+                    applyKustomConfig();
+                });
+                studio.addEventListener('change', () => {
+                    syncKustomStudio();
+                    applyKustomConfig();
+                });
+                const overlay = kustomStudioElement('kdOverlay');
+                if (overlay) {
+                    overlay.addEventListener('input', () => {
+                        const label = kustomStudioElement('kdOverlayValue');
+                        if (label) { label.textContent = overlay.value; }
+                        applyKustomConfig();
+                    });
+                }
+                checkKustomContrast();
+            }
+        });
+
+        /* Tautan Maps yang ditempel apa adanya (tanpa https://) dulu jadi path relatif → tombol 404.
+           Rapikan jadi URL absolut saat kolom ditinggalkan. */
+        function normalizeMapsLink(input) {
+            const raw = String(input.value || '').trim();
+            if (!raw) { return; }
+            if (raw.startsWith('//')) { input.value = 'https:' + raw; return; }
+            if (/^https?:\/\//i.test(raw)) { input.value = raw; return; }
+            if (/^[\w.-]+\.[a-z]{2,}([/?#].*)?$/i.test(raw)) { input.value = 'https://' + raw; return; }
+            input.value = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(raw);
+        }
+
+        /* Foto pratinjau (cover/mempelai/galeri) dikirim ulang setiap iframe selesai dimuat,
+           karena iframe reload tiap kali isian berubah. */
+        function previewPhotoPayload() {
+            // Form menyimpan salinan base64 di input tersembunyi — itu sumber paling andal,
+            // storage dipakai sebagai cadangan untuk tab undangan yang dibuka belakangan.
+            const read = (key, inputId) => {
+                const field = inputId ? document.getElementById(inputId) : null;
+                if (field && field.value) { return field.value; }
+                try {
+                    return localStorage.getItem(key) || sessionStorage.getItem(key) || '';
+                } catch (e) {
+                    return '';
+                }
+            };
+            let gallery = [];
+            try { gallery = JSON.parse(read('dkarsa_preview_gallery_photos', 'galleryPhotosBase64') || '[]') || []; } catch (e) { gallery = []; }
+
+            return {
+                cover: read('dkarsa_preview_cover_photo', 'coverPhotoBase64'),
+                groom: read('dkarsa_preview_groom_photo', 'groomPhotoBase64'),
+                bride: read('dkarsa_preview_bride_photo', 'bridePhotoBase64'),
+                gallery: Array.isArray(gallery) ? gallery.filter(Boolean) : [],
+            };
+        }
+
+        function hasPreviewMedia(media) {
+            return !!(media.cover || media.groom || media.bride || (media.gallery && media.gallery.length));
+        }
+
+        function pushPreviewMedia(iframe) {
+            if (!iframe || !iframe.contentWindow) { return; }
+            const media = previewPhotoPayload();
+            if (!hasPreviewMedia(media)) { return; }
+            try {
+                iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_PHOTOS', photos: media }, '*');
+            } catch (e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const iframe = document.getElementById('builderLivePreviewIframe');
+            if (!iframe) { return; }
+            iframe.addEventListener('load', () => pushPreviewMedia(iframe));
+            pushPreviewMedia(iframe);
+        });
+
+        /* ---------- Kompres foto sebelum disimpan ke storage pratinjau ----------
+           sessionStorage hanya ~5 MB; foto 5 MB langsung memenuhi kuota sehingga foto berikutnya
+           gagal tersimpan (gejala: cover/galeri berubah, foto mempelai kembali ke bawaan). */
+        function shrinkImageFile(file, maxSide, quality) {
+            const limit = maxSide || 900;
+            const q = quality || 0.82;
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onerror = () => resolve('');
+                reader.onload = (event) => {
+                    const raw = String(event.target.result || '');
+                    const image = new Image();
+                    image.onerror = () => resolve(raw);
+                    image.onload = () => {
+                        const longest = Math.max(image.width, image.height) || 1;
+                        const scale = Math.min(1, limit / longest);
+                        if (scale >= 1 && raw.length < 500000) { resolve(raw); return; }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(image.width * scale));
+                        canvas.height = Math.max(1, Math.round(image.height * scale));
+                        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', q));
+                    };
+                    image.src = raw;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function storePreviewMedia(key, dataUrl) {
+            ['sessionStorage', 'localStorage'].forEach((store) => {
+                try { window[store].setItem(key, dataUrl); } catch (err) {
+                    console.warn('Kuota ' + store + ' penuh untuk ' + key, err);
+                }
+            });
+}
 
         // Live Single Image Preview & Sync
         function previewImageFile(input, targetImgId) {
@@ -3004,42 +4603,32 @@
                     return;
                 }
 
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const dataUrl = e.target.result;
+                let photoKey = null;
+                if (targetImgId.toLowerCase().includes('groom')) photoKey = 'groom';
+                else if (targetImgId.toLowerCase().includes('bride')) photoKey = 'bride';
+                else if (targetImgId.toLowerCase().includes('cover')) photoKey = 'cover';
+
+                const maxSide = photoKey === 'cover' ? 1280 : 900;
+
+                shrinkImageFile(input.files[0], maxSide).then((dataUrl) => {
+                    if (!dataUrl) { return; }
                     const img = document.getElementById(targetImgId);
                     if (img) img.src = dataUrl;
 
-                    let photoKey = null;
-                    if (targetImgId.toLowerCase().includes('groom')) photoKey = 'groom';
-                    else if (targetImgId.toLowerCase().includes('bride')) photoKey = 'bride';
-                    else if (targetImgId.toLowerCase().includes('cover')) photoKey = 'cover';
+                    if (!photoKey) { return; }
 
-                    if (photoKey) {
-                        try {
-                            sessionStorage.setItem('dkarsa_preview_' + photoKey + '_photo', dataUrl);
-                            localStorage.setItem('dkarsa_preview_' + photoKey + '_photo', dataUrl);
-                        } catch(err) {
-                            console.warn('Storage quota warning for preview photo', err);
-                        }
+                    storePreviewMedia('dkarsa_preview_' + photoKey + '_photo', dataUrl);
 
-                        // Sync with hidden base64 input for persistent form submission
-                        const base64Input = document.getElementById(photoKey + 'PhotoBase64');
-                        if (base64Input) base64Input.value = dataUrl;
+                    // Sync with hidden base64 input for persistent form submission
+                    const base64Input = document.getElementById(photoKey + 'PhotoBase64');
+                    if (base64Input) base64Input.value = dataUrl;
 
-                        // Send postMessage to live preview iframe for instant visual update
-                        const iframe = document.getElementById('builderLivePreviewIframe');
-                        if (iframe && iframe.contentWindow) {
-                            iframe.contentWindow.postMessage({
-                                type: 'UPDATE_PREVIEW_PHOTO',
-                                target: photoKey,
-                                photoUrl: dataUrl,
-                                dataUrl: dataUrl
-                            }, '*');
-                        }
+                    // Kirim seluruh media sekaligus supaya iframe tidak pernah kehilangan foto lain.
+                    const iframe = document.getElementById('builderLivePreviewIframe');
+                    if (iframe && iframe.contentWindow) {
+                        iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_PHOTOS', photos: previewPhotoPayload() }, '*');
                     }
-                };
-                reader.readAsDataURL(input.files[0]);
+                });
             }
         }
 
@@ -3383,6 +4972,19 @@
             });
         }
 
+        /* "08.00 WIB" / "8:00" → "08:00" agar cocok dengan input type=time */
+        function toTimeValue(raw) {
+            const m = String(raw || '').match(/(\d{1,2})\s*[:.]\s*(\d{2})/);
+            return m ? (String(m[1]).padStart(2, '0') + ':' + m[2]) : '';
+        }
+        function normalizeTimeInputs(root) {
+            (root || document).querySelectorAll('.event-start-input, .event-end-input').forEach((el) => {
+                const v = toTimeValue(el.value);
+                if (v && v !== el.value) el.value = v;
+            });
+        }
+        document.addEventListener('DOMContentLoaded', () => normalizeTimeInputs());
+
         function addNewEventCard(data = {}) {
             const container = document.getElementById('eventsListContainer');
             if (!container) return;
@@ -3396,6 +4998,7 @@
             const evEnd = data.end_time || (nextIndex === 1 ? '10:00 WIB' : (nextIndex === 2 ? '14:00 WIB' : '21:00 WIB'));
             const evVenue = data.venue_name || '';
             const evMaps = data.maps_url || '';
+            const evDresscode = data.dresscode || '';
             const evAddress = data.address || '';
 
             const startMins = parseTimeToMinutes(evStart);
@@ -3477,6 +5080,19 @@
                     <input type="text" value="${escapeHtml(evAddress)}" placeholder="Contoh: Jl. TB Simatupang No. 12, Jakarta"
                            class="event-address-input w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand bg-white">
                 </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-ink2">Dresscode Acara (Opsional)</label>
+                    <input type="text" value="${evDresscode || ''}" placeholder="Contoh: Batik Lengan Panjang / Kebaya Putih &amp; Sage Green"
+                           class="event-dresscode-input w-full rounded-2xl border border-ink/20 px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-semibold text-ink2">Warna Dresscode</label>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        ${[0,1,2,3].map((ci) => `<input type="color" class="event-dresscode-color w-9 h-9 rounded-lg border border-ink/20 bg-white cursor-pointer" value="${(evDressColors[ci] || ['#1D6FA5','#C9A050','#FFFFFF','#2A2A26'][ci])}" aria-label="Warna dresscode ${ci + 1}">`).join('')}
+                        <span class="text-[10px] text-ink3">Pilih sampai 4 warna</span>
+                    </div>
+                </div>
             `;
 
             // Attach input change listeners
@@ -3532,6 +5148,9 @@
                 const venue = card.querySelector('.event-venue-input')?.value || '';
                 const address = card.querySelector('.event-address-input')?.value || '';
                 const maps = card.querySelector('.event-maps-input')?.value || '';
+                const dresscode = card.querySelector('.event-dresscode-input')?.value || '';
+                const dressColors = Array.from(card.querySelectorAll('.event-dresscode-color'))
+                    .map((el) => el.value).filter(Boolean).join(',');
 
                 eventsList.push({
                     title: title || `Acara ${idx + 1}`,
@@ -3541,6 +5160,8 @@
                     venue_name: venue,
                     address: address,
                     maps_url: maps,
+                    dresscode: dresscode,
+                    dresscode_colors: dressColors,
                     sort_order: idx + 1
                 });
 
@@ -3554,6 +5175,8 @@
                         <input type="hidden" name="events[${idx}][venue_name]" value="${venue.replace(/"/g, '&quot;')}">
                         <input type="hidden" name="events[${idx}][address]" value="${address.replace(/"/g, '&quot;')}">
                         <input type="hidden" name="events[${idx}][maps_url]" value="${maps.replace(/"/g, '&quot;')}">
+                        <input type="hidden" name="events[${idx}][dresscode]" value="${dresscode.replace(/"/g, '&quot;')}">
+                        <input type="hidden" name="events[${idx}][dresscode_colors]" value="${dressColors.replace(/"/g, '&quot;')}">
                     `;
                 }
             });
@@ -3565,6 +5188,8 @@
                 if (ev1TitleEl && ev1TitleEl !== cards[0].querySelector('.event-title-input')) ev1TitleEl.value = ev1.title;
                 const ev1DateEl = document.getElementById('event1DateInput');
                 if (ev1DateEl && ev1DateEl !== cards[0].querySelector('.event-date-input')) ev1DateEl.value = ev1.date;
+                const ev1DressEl = document.getElementById('event1Dresscode');
+                if (ev1DressEl && ev1DressEl !== cards[0].querySelector('.event-dresscode-input')) ev1DressEl.value = ev1.dresscode;
             }
             if (eventsList.length > 1) {
                 const ev2 = eventsList[1];
@@ -3572,6 +5197,8 @@
                 if (ev2TitleEl && ev2TitleEl !== cards[1].querySelector('.event-title-input')) ev2TitleEl.value = ev2.title;
                 const ev2DateEl = document.getElementById('event2DateInput');
                 if (ev2DateEl && ev2DateEl !== cards[1].querySelector('.event-date-input')) ev2DateEl.value = ev2.date;
+                const ev2DressEl = document.getElementById('event2Dresscode');
+                if (ev2DressEl && ev2DressEl !== cards[1].querySelector('.event-dresscode-input')) ev2DressEl.value = ev2.dresscode;
             } else {
                 const ev2TitleEl = document.getElementById('event2TitleInput');
                 if (ev2TitleEl && !cards[1]) ev2TitleEl.value = '';
@@ -3579,11 +5206,40 @@
                 if (ev2VenueEl && !cards[1]) ev2VenueEl.value = '';
                 const ev2DateEl = document.getElementById('event2DateInput');
                 if (ev2DateEl && !cards[1]) ev2DateEl.value = '';
+                const ev2DressEl = document.getElementById('event2Dresscode');
+                if (ev2DressEl && !cards[1]) ev2DressEl.value = '';
             }
 
             try {
                 localStorage.setItem('dkarsa_preview_events', JSON.stringify(eventsList));
             } catch(e) {}
+
+            // Sync custom_design hidden input
+            const cdHidden = document.getElementById('customDesignHidden');
+            if (cdHidden && typeof collectKustomDesign === 'function') {
+                const cd = collectKustomDesign();
+                cdHidden.value = cd ? JSON.stringify(cd) : '';
+            }
+
+            // Cerita perjalanan -> live preview
+            (function () {
+                const storyEl = document.getElementById('storyInput');
+                const frame = document.getElementById('builderLivePreviewIframe');
+                if (!storyEl || !frame) return;
+                const parseStory = (raw) => raw.split(/
+?
+/)
+                    .map(l => l.trim()).filter(Boolean)
+                    .map(l => { const p = l.split('|').map(x => x.trim()); return { year: p[0] || '', title: p[1] || p[0] || '', text: p[2] || '' }; })
+                    .filter(it => it.title);
+                const push = () => {
+                    const items = parseStory(storyEl.value || '');
+                    if (!items.length) return;
+                    frame.contentWindow && frame.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_STORY', items }, '*');
+                };
+                storyEl.addEventListener('input', push);
+                frame.addEventListener('load', push);
+            })();
 
             // PostMessage to live preview iframe for real-time instant rendering
             const iframe = document.getElementById('builderLivePreviewIframe');
@@ -4271,7 +5927,7 @@
 
                 // 2. Tier Matching
                 const cardTier = card.dataset.tier || '';
-                const matchTier = (modalActiveTier === 'semua') || (cardTier === modalActiveTier);
+                const matchTier = (modalActiveTier === 'semua') || ((card.dataset.tiers || cardTier).split(',').map(t => t.trim()).includes(modalActiveTier));
 
                 // 3. Search Matching
                 let matchSearch = true;
@@ -4345,6 +6001,8 @@
             if (cardTitle) cardTitle.textContent = tmpl.name;
             const cardDesc = document.getElementById('activeTemplateDesc');
             if (cardDesc) cardDesc.textContent = tmpl.desc;
+
+            if (typeof renderQuickTemplateStrip === 'function') { renderQuickTemplateStrip(); }
 
             // Synchronize matching Package Radio button in Step 1
             const pkgRadios = document.querySelectorAll('input[name="selected_package"]');
@@ -4428,6 +6086,108 @@
             if (s.includes('batak') || s.includes('ulos') || s.includes('gorga')) return 'batak-heritage';
             if (s.includes('royal tasmiyah') || s.includes('tasmiyah') || s.includes('sultan')) return 'royal-tasmiyah';
             if (s.includes('little prince') || s.includes('prince') || s.includes('nordic')) return 'little-prince';
+            // Adat Jawa suite 01–10 (master registry) — resolve before the generic jawa/keraton branch
+            const adatJawaNames = {
+                'keraton agung': 'jawa-keraton-agung', 'sekar kedhaton': 'jawa-sekar-kedhaton',
+                'gunungan emas': 'jawa-gunungan-emas', 'batik parang': 'jawa-batik-parang',
+                'gebyok ukir': 'jawa-gebyok-ukir', 'melati kraton': 'jawa-melati-kraton',
+                'sogan klasik': 'jawa-sogan-klasik', 'wijaya kusuma': 'jawa-wijaya-kusuma',
+                'sekar jagad': 'jawa-sekar-jagad', 'prada ayu': 'jawa-prada-ayu',
+                'arctic frost': 'jawa-arctic-frost', 'purple dream': 'jawa-purple-dream',
+                'burgundy': 'jawa-burgundy-wine', 'ruby luxe': 'jawa-ruby-luxe',
+                'pastel mix': 'jawa-pastel-mix', 'citrus pop': 'jawa-citrus-pop',
+                'soft pink': 'jawa-soft-pink', 'midnight navy': 'jawa-midnight-navy',
+                'mega mendung': 'sunda-mega-mendung', 'siger wangi': 'sunda-siger-wangi',
+                'parahyangan': 'sunda-parahyangan', 'kembang peuteuy': 'sunda-kembang-peuteuy',
+                'ratu sunda': 'sunda-ratu-sunda', 'angklung': 'sunda-angklung-kasih',
+                'priangan lembut': 'sunda-priangan-lembut', 'sangkuriang': 'sunda-sangkuriang',
+                'dayang sumbi': 'sunda-dayang-sumbi', 'citarum': 'sunda-citarum-ayu',
+                'bunga kantil': 'sunda-bunga-kantil', 'cireundeu': 'sunda-cireundeu-asih',
+                'rumah gadang': 'minang-rumah-gadang', 'gonjong amah': 'minang-gonjong-amah',
+                'suntiang permata': 'minang-suntiang-permata', 'songket padang': 'minang-songket-padang',
+                'ranah minang': 'minang-ranah-minang', 'bundo kanduang': 'minang-bundo-kanduang',
+                'siti nurbaya': 'minang-siti-nurbaya', 'singgalang': 'minang-singgalang',
+                'marawa pusako': 'minang-marawa-pusako', 'anak daro': 'minang-anak-daro',
+                'tenun ikat': 'nusantara-tenun-ikat', 'ulos hela': 'nusantara-ulos-hela',
+                'nusantara raya': 'nusantara-nusantara-raya', 'wastra timur': 'nusantara-wastra-timur',
+                'toraja tallu': 'nusantara-toraja-tallu', 'dayak ranying': 'nusantara-dayak-ranying',
+                'bunga cengkeh': 'nusantara-bunga-cengkeh', 'sabu raijua': 'nusantara-sabu-raijua',
+                'aria': 'minimalis-aria', 'bening': 'minimalis-bening',
+                'nadi': 'minimalis-nadi', 'ruang': 'minimalis-ruang', 'kanvas': 'minimalis-kanvas',
+                'selaras': 'minimalis-selaras', 'lumen': 'minimalis-lumen', 'sudut': 'minimalis-sudut',
+                'grafik': 'minimalis-grafik', 'sunyi': 'minimalis-sunyi', 'kaca': 'minimalis-kaca',
+                'aksara': 'minimalis-aksara',
+                'monoline': 'minimalis-monoline', 'rona': 'minimalis-rona',
+                'rosalind': 'floral-rosalind', 'peony putih': 'floral-peony-putih',
+                'taman ayu': 'floral-taman-ayu', 'anggrek bulan': 'floral-anggrek-bulan',
+                'bunga kertas': 'floral-bunga-kertas', 'magnolia': 'floral-magnolia',
+                'lavender': 'floral-lavender-fields', 'sakura': 'floral-sakura-lembut',
+                'daisy pagi': 'floral-daisy-pagi', 'rosewood': 'floral-rosewood',
+                'ar-rum': 'islami-ar-rum-21', 'nurul iman': 'islami-nurul-iman',
+                'baarakallahu': 'islami-baarakallahu', 'misykah': 'islami-misykah',
+                'mihrab': 'islami-mihrab-cinta', 'salam khusyuk': 'islami-salam-khusyuk',
+                'zahra': 'islami-zahra-and-ahmad', 'barokah jannah': 'islami-barokah-jannah',
+                'dua janji': 'akad-dua-janji', 'sakral': 'akad-sakral-and-syahdu',
+                'satu hari dua acara': 'akad-satu-hari-dua-acara', 'khitbah': 'akad-khitbah',
+                'akad dan resepsi': 'akad-akad-and-resepsi', 'maison': 'internasional-maison',
+                'editorial vows': 'internasional-editorial-vows', 'nusantara fusion': 'internasional-nusantara-fusion',
+                'grand affair': 'internasional-the-grand-affair', 'bilingual bliss': 'internasional-bilingual-bliss'
+            };
+            for (const [needle, key] of Object.entries(adatJawaNames)) { if (s.includes(needle)) return key; }
+            if (s.includes('jawa') || s.includes('keraton')) {
+                const adatJawaPalettes = {
+                    'ocean blue': 'jawa-keraton-agung', 'clean white': 'jawa-sekar-kedhaton',
+                    'dusty rose': 'jawa-gunungan-emas', 'sage green': 'jawa-batik-parang',
+                    'rose gold': 'jawa-gebyok-ukir', 'blueberry': 'jawa-melati-kraton',
+                    'yellow sunshine': 'jawa-sogan-klasik', 'plum velvet': 'jawa-wijaya-kusuma',
+                    'monochrome': 'jawa-sekar-jagad', 'coral': 'jawa-prada-ayu',
+                    'arctic frost': 'jawa-arctic-frost', 'purple dream': 'jawa-purple-dream',
+                    'burgundy': 'jawa-burgundy-wine', 'ruby': 'jawa-ruby-luxe',
+                    'pastel mix': 'jawa-pastel-mix', 'citrus': 'jawa-citrus-pop',
+                    'soft pink': 'jawa-soft-pink', 'midnight navy': 'jawa-midnight-navy'
+                };
+                for (const [needle, key] of Object.entries(adatJawaPalettes)) { if (s.includes(needle)) return key; }
+            }
+            if (s.includes('nusantara') || s.includes('tenun') || s.includes('ulos') || s.includes('toraja') || s.includes('dayak') || s.includes('wastra') || s.includes('sabu') || s.includes('cengkeh')) {
+                const nuPalettes = { 'dusty rose': 'nusantara-tenun-ikat', 'sage green': 'nusantara-ulos-hela', 'rose gold': 'nusantara-nusantara-raya', 'blueberry': 'nusantara-wastra-timur', 'yellow sunshine': 'nusantara-toraja-tallu', 'plum velvet': 'nusantara-dayak-ranying', 'monochrome': 'nusantara-bunga-cengkeh', 'coral': 'nusantara-sabu-raijua' };
+                for (const [needle, key] of Object.entries(nuPalettes)) { if (s.includes(needle)) return key; }
+                return 'nusantara-tenun-ikat';
+            }
+            if (s.includes('islami') && !s.includes('floral')) {
+                const isPal = { 'burgundy': 'islami-ar-rum-21', 'ruby': 'islami-nurul-iman', 'pastel mix': 'islami-baarakallahu', 'citrus': 'islami-misykah', 'soft pink': 'islami-mihrab-cinta', 'midnight navy': 'islami-salam-khusyuk', 'cyber neon': 'islami-zahra-and-ahmad', 'bold red': 'islami-barokah-jannah' };
+                for (const [needle, key] of Object.entries(isPal)) { if (s.includes(needle)) return key; }
+                return 'islami-ar-rum-21';
+            }
+            if (s.includes('akad') || s.includes('resepsi')) {
+                const akPal = { 'rose gold': 'akad-dua-janji', 'blueberry': 'akad-sakral-and-syahdu', 'yellow sunshine': 'akad-satu-hari-dua-acara', 'plum velvet': 'akad-khitbah', 'monochrome': 'akad-akad-and-resepsi' };
+                for (const [needle, key] of Object.entries(akPal)) { if (s.includes(needle)) return key; }
+                return 'akad-dua-janji';
+            }
+            if (s.includes('internasional') || s.includes('bilingual')) {
+                const inPal = { 'earth tone': 'internasional-maison', 'lavender': 'internasional-editorial-vows', 'chocolate': 'internasional-nusantara-fusion', 'orange': 'internasional-the-grand-affair', 'cherry blossom': 'internasional-bilingual-bliss' };
+                for (const [needle, key] of Object.entries(inPal)) { if (s.includes(needle)) return key; }
+                return 'internasional-maison';
+            }
+            if (s.includes('floral') || s.includes('pastel floral')) {
+                const flPal = { 'clean white': 'floral-rosalind', 'dusty rose': 'floral-peony-putih', 'sage green': 'floral-taman-ayu', 'rose gold': 'floral-anggrek-bulan', 'blueberry': 'floral-bunga-kertas', 'yellow sunshine': 'floral-magnolia', 'plum velvet': 'floral-lavender-fields', 'monochrome': 'floral-sakura-lembut' };
+                for (const [needle, key] of Object.entries(flPal)) { if (s.includes(needle)) return key; }
+                return 'floral-rosalind';
+            }
+            if (s.includes('minimalis') || s.includes('korporat') || s.includes('rustic')) {
+                const moPal = { 'citrus': 'minimalis-aria', 'soft pink': 'minimalis-bening', 'midnight navy': 'minimalis-nadi', 'cyber neon': 'minimalis-ruang', 'bold red': 'minimalis-kanvas', 'mint': 'minimalis-selaras', 'ocean blue': 'minimalis-lumen', 'clean white': 'minimalis-sudut', 'dusty rose': 'minimalis-grafik', 'sage green': 'minimalis-sunyi', 'rose gold': 'minimalis-kaca', 'blueberry': 'minimalis-aksara', 'yellow sunshine': 'minimalis-monoline', 'plum velvet': 'minimalis-rona' };
+                for (const [needle, key] of Object.entries(moPal)) { if (s.includes(needle)) return key; }
+                return 'minimalis-aria';
+            }
+            if (s.includes('minang') || s.includes('padang') || s.includes('gonjong')) {
+                const minangPalettes = { 'burgundy': 'minang-rumah-gadang', 'ruby': 'minang-gonjong-amah', 'pastel mix': 'minang-suntiang-permata', 'citrus': 'minang-songket-padang', 'soft pink': 'minang-ranah-minang', 'midnight navy': 'minang-bundo-kanduang', 'cyber neon': 'minang-siti-nurbaya', 'bold red': 'minang-singgalang', 'mint': 'minang-marawa-pusako', 'ocean blue': 'minang-anak-daro' };
+                for (const [needle, key] of Object.entries(minangPalettes)) { if (s.includes(needle)) return key; }
+                return 'minang-rumah-gadang';
+            }
+            if (s.includes('sunda')) {
+                const sundaPalettes = { 'sage green': 'sunda-mega-mendung', 'sage': 'sunda-mega-mendung', 'rose gold': 'sunda-siger-wangi', 'rose': 'sunda-siger-wangi', 'blueberry': 'sunda-parahyangan', 'yellow sunshine': 'sunda-kembang-peuteuy', 'plum velvet': 'sunda-ratu-sunda', 'monochrome': 'sunda-angklung-kasih', 'coral': 'sunda-priangan-lembut', 'arctic frost': 'sunda-sangkuriang', 'purple dream': 'sunda-dayang-sumbi', 'burgundy': 'sunda-citarum-ayu', 'ruby': 'sunda-bunga-kantil', 'pastel mix': 'sunda-cireundeu-asih' };
+                for (const [needle, key] of Object.entries(sundaPalettes)) { if (s.includes(needle)) return key; }
+                return 'sunda-mega-mendung';
+            }
             if (s.includes('javanese') || s.includes('keraton') || s.includes('jawa') || (s.includes('royal') && !s.includes('tasmiyah')) || s.includes('adat')) return 'javanese-royal';
             if (s.includes('chibi') || s.includes('oriental') || s.includes('chinese')) return 'chibi-red';
             if (s.includes('wildflower') || s.includes('rose') || s.includes('pink')) return 'wildflower-pink';
@@ -4482,6 +6242,8 @@
             const brideFather = document.querySelector('input[name="bride_father"]')?.value || '';
             const brideMother = document.querySelector('input[name="bride_mother"]')?.value || '';
             const brideCity = document.querySelector('input[name="bride_city"]')?.value || '';
+            const cpPhone1 = document.querySelector('input[name="cp_phone_1"]')?.value || '';
+            const cpPhone2 = document.querySelector('input[name="cp_phone_2"]')?.value || '';
 
             // Collect all events from dynamic event cards
             const events = [];
@@ -4495,8 +6257,14 @@
                     const venue = card.querySelector('.event-venue-input')?.value || '';
                     const address = card.querySelector('.event-address-input')?.value || '';
                     const maps = card.querySelector('.event-maps-input')?.value || '';
+                    const dresscode = card.querySelector('.event-dresscode-input')?.value || '';
+                    const dressColors = Array.from(card.querySelectorAll('.event-dresscode-color'))
+                        .map((el) => el.value).filter(Boolean).join(',');
 
-                    if (title || venue || address || date || start) {
+                    // Kartu acara ikut tampil bila ADA isian apa pun (bukan hanya nama/tempat),
+                    // supaya acara kedua tidak "hilang" hanya karena satu kolom belum diisi.
+                    const filled = [title, date, start, end, venue, address, maps, dresscode].some((value) => String(value).trim() !== '');
+                    if (filled) {
                         events.push({
                             title: title || `Acara ${idx + 1}`,
                             date: date || weddingDateVal,
@@ -4505,6 +6273,8 @@
                             venue_name: venue,
                             address: address,
                             maps_url: maps,
+                            dresscode: dresscode,
+                            dresscode_colors: dressColors,
                             sort_order: idx + 1
                         });
                     }
@@ -4550,6 +6320,8 @@
             if (brideFather) params.set('bride_father', brideFather);
             if (brideMother) params.set('bride_mother', brideMother);
             if (brideCity) params.set('bride_city', brideCity);
+            if (cpPhone1) params.set('cp_phone_1', cpPhone1);
+            if (cpPhone2) params.set('cp_phone_2', cpPhone2);
 
             if (events.length > 0) {
                 params.set('events_json', JSON.stringify(events));
@@ -4582,6 +6354,19 @@
                     if (events[1].address) params.set('event_2_address', events[1].address);
                     if (events[1].maps_url) params.set('event_2_maps_url', events[1].maps_url);
                 }
+
+                if (events[0].dresscode) {
+                    params.set('dresscode', events[0].dresscode);
+                    params.set('event_1_dresscode', events[0].dresscode);
+                }
+                if (events[0].dresscode_colors) {
+                    params.set('dresscode_colors', events[0].dresscode_colors);
+                    params.set('event_1_dresscode_colors', events[0].dresscode_colors);
+                }
+                events.forEach((ev, evIndex) => {
+                    if (ev.dresscode) params.set('event_' + (evIndex + 1) + '_dresscode', ev.dresscode);
+                    if (ev.dresscode_colors) params.set('event_' + (evIndex + 1) + '_dresscode_colors', ev.dresscode_colors);
+                });
             }
 
             if (bankName1) {
@@ -4609,8 +6394,36 @@
 
             if (giftAddress) params.set('gift_address', giftAddress);
 
-            const musicVal = document.getElementById('musicUrlSelect')?.value || '';
-            if (musicVal) params.set('music_url', musicVal);
+            const checkedMusic = document.querySelector('input[name="music_url"]:checked')?.value || document.getElementById('musicUrlSelect')?.value || '';
+            if (checkedMusic) params.set('music_url', checkedMusic);
+            const audioStart = document.getElementById('audioStartInput')?.value;
+            if (audioStart) params.set('audio_start', audioStart);
+
+            // Direct sync for dresscodes (Event 1 & Event 2)
+            const ev1Dress = document.getElementById('event1Dresscode')?.value?.trim();
+            const ev2Dress = document.getElementById('event2Dresscode')?.value?.trim();
+            if (ev1Dress) {
+                params.set('dresscode', ev1Dress);
+                params.set('event_1_dresscode', ev1Dress);
+            }
+            if (ev2Dress) {
+                params.set('event_2_dresscode', ev2Dress);
+            }
+
+            // Tier & Kustom serialization (never hardcode eksklusif!)
+            const activeTier = (window.state && window.state.tier) ? window.state.tier : (typeof selectedTier === 'function' ? selectedTier() : 'basic');
+            if (activeTier) {
+                params.set('tier', activeTier);
+            }
+
+            if (activeTier === 'kustom') {
+                const kCfg = typeof collectKustomConfig === 'function' ? collectKustomConfig() : {};
+                Object.entries(kCfg).forEach(([k, v]) => {
+                    if (v !== '' && v !== null && v !== undefined) {
+                        params.set(k, v);
+                    }
+                });
+            }
 
             if (previewGuestTestName) {
                 params.set('to', previewGuestTestName);
@@ -4901,6 +6714,9 @@
             if (!iframe || !iframe.contentWindow) return;
 
             try {
+                // Satu paket media: cover + mempelai + galeri, supaya tidak ada foto yang tertinggal.
+                pushPreviewMedia(iframe);
+
                 const groomBase64 = document.getElementById('groomPhotoBase64')?.value || localStorage.getItem('dkarsa_preview_groom_photo') || sessionStorage.getItem('dkarsa_preview_groom_photo');
                 if (groomBase64) {
                     iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_PHOTO', target: 'groom', photoUrl: groomBase64, dataUrl: groomBase64 }, '*');
@@ -5374,16 +7190,8 @@
                 });
             });
 
-            // Clean any stale local storage from past sessions on initial load
-            try {
-                const hasFormErrors = @json(isset($errors) && $errors->any());
-                if (!hasFormErrors) {
-                    ['groom_photo', 'bride_photo', 'cover_photo', 'gallery_photos', 'groom_father', 'groom_mother', 'bride_father', 'bride_mother'].forEach(k => {
-                        localStorage.removeItem('dkarsa_preview_' + k);
-                        sessionStorage.removeItem('dkarsa_preview_' + k);
-                    });
-                }
-            } catch(e) {}
+            // Catatan: foto pratinjau sengaja TIDAK dihapus saat halaman dimuat —
+            // dulu blok "clean stale storage" ini menghapus unggahan yang belum dikirim.
 
             // Setup iframe load listener and handshake listener to post latest photos, gallery, and dynamic events
             const iframe = document.getElementById('builderLivePreviewIframe');
@@ -5532,6 +7340,12 @@
 
                     // Sync all dynamic events to hidden inputs before submit
                     syncEventsToFormAndPreview();
+
+                    const cdHidden = document.getElementById('customDesignHidden');
+                    if (cdHidden && typeof collectKustomDesign === 'function') {
+                        const cd = collectKustomDesign();
+                        cdHidden.value = cd ? JSON.stringify(cd) : '';
+                    }
 
                     // Bersihkan draf begitu form valid dan disubmit
                     try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch(err) {}
