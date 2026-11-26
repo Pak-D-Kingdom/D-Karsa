@@ -514,7 +514,11 @@ class InvitationController extends Controller
                         );
                         session()->flash('payment_success', 'Pembayaran via Midtrans berhasil diverifikasi! Undangan Anda kini telah aktif.');
                     }
-                } elseif ($statusCode == '200' || in_array($status, ['settlement', 'capture'])) {
+                } elseif (
+                    app()->environment(['local', 'testing'])
+                    && ! (bool) config('services.midtrans.is_production')
+                    && ($statusCode == '200' || in_array($status, ['settlement', 'capture']))
+                ) {
                     // Mode Pengujian Sandbox Lokal (Tanpa API Server Key eksternal)
                     $midtransService->markAsPaid(
                         $couple,

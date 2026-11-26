@@ -109,6 +109,13 @@ class MidtransPaymentTest extends TestCase
         $this->assertEquals('QRIS / GoPay (Midtrans Sandbox)', $couple->payment_method);
     }
 
+    public function test_payment_simulation_is_not_available_in_production(): void
+    {
+        config(['app.env' => 'production', 'services.midtrans.is_production' => true]);
+
+        $this->post(route('midtrans.simulate', 'unknown-invitation'))->assertNotFound();
+    }
+
     /**
      * Test success page displays active celebration when paid
      */

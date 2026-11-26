@@ -35,6 +35,10 @@ return [
         ],
     ],
 
+    'ai_engine' => [
+        'url' => env('AI_ENGINE_URL', 'http://127.0.0.1:8001'),
+    ],
+
     /*
     | WhatsApp Cloud API (Meta) — dipakai untuk kirim undangan massal sekali klik.
     | Tanpa token & phone id, pengiriman berjalan dalam mode simulasi (dicatat, tidak dikirim).

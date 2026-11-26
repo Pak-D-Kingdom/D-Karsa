@@ -69,6 +69,8 @@ class MidtransPaymentController extends Controller
      */
     public function simulatePayment(Request $request, $slug)
     {
+        abort_unless($this->allowsSandboxSimulation(), 404);
+
         $couple = Couple::where('slug', $slug)->firstOrFail();
         $method = $request->input('method', 'QRIS (Midtrans Sandbox)');
 
@@ -101,8 +103,8 @@ class MidtransPaymentController extends Controller
             return response()->json(['status' => 'NOT_FOUND'], 404);
         }
 
-        // Verify Signature if provided
-        if ($signatureKey && !MidtransService::verifySignature($orderId, $statusCode, $grossAmount, $signatureKey)) {
+        $requiresSignature = (bool) config('services.midtrans.is_production');
+        if ($requiresSignature && (! $signatureKey || ! MidtransService::verifySignature($orderId, $statusCode, $grossAmount, $signatureKey))) {
             Log::warning("Midtrans Signature verification failed for order_id {$orderId}");
             return response()->json(['status' => 'INVALID_SIGNATURE'], 403);
         }
@@ -130,5 +132,11 @@ class MidtransPaymentController extends Controller
         }
 
         return response()->json(['status' => 'OK']);
+    }
+
+    private function allowsSandboxSimulation(): bool
+    {
+        return app()->environment(['local', 'testing'])
+            && ! (bool) config('services.midtrans.is_production');
     }
 }
