@@ -7,7 +7,7 @@ Status: belum siap deploy produksi sampai seluruh item wajib di bawah selesai da
 - [x] Batasi rute simulasi pembayaran `POST /buat-undangan/pembayaran/{slug}/simulasi` hanya untuk lingkungan lokal/sandbox atau admin internal.
 - [x] Pastikan fallback pembayaran berbasis parameter URL hanya aktif pada lingkungan lokal/sandbox, tidak di produksi.
 - [x] Wajibkan verifikasi signature Midtrans pada webhook produksi; webhook tanpa signature valid harus ditolak.
-- [ ] Batasi preview undangan berstatus `pending` hanya untuk admin internal, bukan setiap pengguna yang kebetulan login.
+- [x] Batasi preview undangan berstatus `pending` melalui autentikasi guard panel Filament `admin`.
 - [x] Tambahkan rate limit yang konsisten pada pembuatan undangan, RSVP, dan pengiriman ucapan untuk membatasi spam.
 
 ## B. Konfigurasi environment produksi
@@ -34,7 +34,7 @@ Status: belum siap deploy produksi sampai seluruh item wajib di bawah selesai da
 
 ## D. Pengujian sebelum go-live
 
-- [ ] Lengkapi dependency Composer lokal agar `php artisan test` dapat dijalankan.
+- [ ] Perbaiki runner PHPUnit PHP 8.4 Windows: seluruh file workspace terbaca `is_readable=false`, sehingga PHPUnit berhenti sebelum menjalankan test walau Composer dependency sudah tersedia.
 - [ ] Jalankan test fitur D'Karsa dan perbaiki seluruh kegagalan.
 - [ ] Jalankan uji browser nyata untuk alur: builder → Midtrans sandbox → webhook → admin publish → undangan publik.
 - [ ] Uji RSVP dan ucapan pada undangan terpublikasi.

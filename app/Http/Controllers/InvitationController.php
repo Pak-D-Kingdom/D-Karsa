@@ -13,6 +13,7 @@ use App\Services\MidtransService;
 use App\Services\TemplateManager;
 use App\Services\WhatsAppBulkSender;
 use Carbon\Carbon;
+use Filament\Facades\Filament;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -543,7 +544,7 @@ class InvitationController extends Controller
         // Check if invitation is still pending review
         $isAdminPreview = false;
         if ($couple->status !== 'published') {
-            if (auth()->check()) {
+            if (Filament::getPanel('admin')->auth()->check()) {
                 $isAdminPreview = true;
             } else {
                 return response()->view('invitations.pending', compact('couple'));
