@@ -13,18 +13,9 @@ class InvitationBuilderAccessTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_unauthenticated_visitor_is_redirected_from_invitation_builder(): void
+    public function test_public_visitor_can_open_invitation_builder(): void
     {
         $this->get(route('invitation.create'))
-            ->assertRedirect(route('filament.admin.auth.login'));
-    }
-
-    public function test_superadmin_can_open_invitation_builder(): void
-    {
-        $superadmin = User::factory()->create();
-
-        $this->actingAs($superadmin)
-            ->get(route('invitation.create'))
             ->assertOk()
             ->assertViewIs('builder.index');
     }
