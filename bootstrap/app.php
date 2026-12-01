@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(InjectDkarsaAiWidget::class);
+        $middleware->redirectGuestsTo(fn (Request $request): string => route('filament.admin.auth.login'));
         $middleware->validateCsrfTokens(except: [
             'midtrans/notification',
         ]);

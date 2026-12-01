@@ -2,16 +2,20 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class BuilderDraftTemplatePreservationTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * Test: Halaman builder memuat mekanisme proteksi penyimpanan draf template
      */
     public function test_builder_view_contains_draft_template_preservation_logic(): void
     {
-        $response = $this->get('/buat-undangan');
+        $response = $this->actingAs(User::factory()->create())->get('/buat-undangan');
         $response->assertStatus(200);
 
         $content = $response->getContent();

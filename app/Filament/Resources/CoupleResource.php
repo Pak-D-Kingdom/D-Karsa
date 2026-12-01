@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CoupleResource\Pages;
 use App\Models\Couple;
+use App\Services\TemplateManager;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -70,28 +71,21 @@ class CoupleResource extends Resource
                         'Wisuda' => '5. Undangan Wisuda & Kelulusan',
                         'Acara Formal' => '6. Undangan Acara Formal',
                     ])->default('Pernikahan')->required(),
-                Forms\Components\TextInput::make('theme')
+                Forms\Components\Select::make('theme')
                     ->label('Template / Tema Desain')
-                    ->datalist([
-                        'Simple Minimalist Floral',
-                        'Chibi Red',
-                        'Wildflower Pink',
-                        '3D Javanese Royal',
-                        'Batak Istimewa Heritage',
-                        'SnowFall Minimalist',
-                        'Faris & Zahra',
-                        'Golden Luxury Birthday',
-                        'Kids Birthday Party',
-                        'Baby Aqiqah',
-                        'Walimatul Khitan',
-                        'Tahlilan & Doa Bersama',
-                        'Halal Bihalal',
-                        'Wisuda & Kelulusan',
-                        'Syukuran Rumah Baru',
-                        'Formal & Corporate',
-                    ])
-                    ->placeholder('Contoh: Simple Minimalist Floral')
-                    ->helperText('Pilih atau ketik template desain undangan'),
+                    ->options(fn (): array => collect(TemplateManager::all())
+                        ->mapWithKeys(fn (array $template): array => [
+                            $template['name'] => sprintf(
+                                '%s — %s · %s',
+                                $template['name'],
+                                $template['category'],
+                                $template['package'],
+                            ),
+                        ])
+                        ->all())
+                    ->searchable()
+                    ->preload()
+                    ->helperText('Daftar ini otomatis mengikuti katalog template D’Karsa.'),
                 Forms\Components\TextInput::make('sub_category')->label('Sub-Kategori / Spesifikasi Acara')->placeholder('Contoh: Minimalis modern / Sweet seventeen'),
                 Forms\Components\TextInput::make('event_heading')->label('Kata Pembuka / Heading')->placeholder("WALIMATUL 'URSY"),
                 Forms\Components\TextInput::make('slug')->required()->unique(ignoreRecord: true)->helperText('Untuk URL: /undangan/slug'),

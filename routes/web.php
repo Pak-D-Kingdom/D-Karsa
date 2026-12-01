@@ -6,14 +6,16 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Log;
 
 Route::get('/', [InvitationController::class, 'index'])->name('invitation.index');
-Route::get('/buat-undangan', [InvitationController::class, 'create'])->name('invitation.create');
-Route::get('/buat-undangan/contoh-tamu', [InvitationController::class, 'guestTemplateSample'])->name('invitation.guest-sample');
-Route::post('/buat-undangan/kirim-tamu', [InvitationController::class, 'bulkSendGuests'])->middleware('throttle:120,1')->name('invitation.bulk-send');
-Route::post('/buat-undangan/tes-wa', [InvitationController::class, 'testSendGuest'])->middleware('throttle:12,1')->name('invitation.test-send');
-Route::post('/buat-undangan', [InvitationController::class, 'store'])->middleware('throttle:12,1')->name('invitation.store');
-Route::get('/buat-undangan/sukses/{slug}', [InvitationController::class, 'success'])->name('invitation.success');
-Route::get('/buat-undangan/pembayaran/{slug}', [MidtransPaymentController::class, 'checkout'])->name('midtrans.checkout');
-Route::post('/buat-undangan/pembayaran/{slug}/simulasi', [MidtransPaymentController::class, 'simulatePayment'])->middleware('throttle:6,1')->name('midtrans.simulate');
+Route::middleware('auth')->prefix('buat-undangan')->group(function (): void {
+    Route::get('/', [InvitationController::class, 'create'])->name('invitation.create');
+    Route::get('/contoh-tamu', [InvitationController::class, 'guestTemplateSample'])->name('invitation.guest-sample');
+    Route::post('/kirim-tamu', [InvitationController::class, 'bulkSendGuests'])->middleware('throttle:120,1')->name('invitation.bulk-send');
+    Route::post('/tes-wa', [InvitationController::class, 'testSendGuest'])->middleware('throttle:12,1')->name('invitation.test-send');
+    Route::post('/', [InvitationController::class, 'store'])->middleware('throttle:12,1')->name('invitation.store');
+    Route::get('/sukses/{slug}', [InvitationController::class, 'success'])->name('invitation.success');
+    Route::get('/pembayaran/{slug}', [MidtransPaymentController::class, 'checkout'])->name('midtrans.checkout');
+    Route::post('/pembayaran/{slug}/simulasi', [MidtransPaymentController::class, 'simulatePayment'])->middleware('throttle:6,1')->name('midtrans.simulate');
+});
 Route::post('/midtrans/notification', [MidtransPaymentController::class, 'notification'])->name('midtrans.notification');
 Route::get('/undangan/{slug}', [InvitationController::class, 'showInvitation'])->name('invitation.show');
 Route::get('/u/{slug}', [InvitationController::class, 'showInvitation'])->name('invitation.short');
