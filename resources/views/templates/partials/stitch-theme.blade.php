@@ -1660,7 +1660,7 @@
 
     /* ---------- partikel: 1x resolution, maks 14, stamp 24x24, lifecycle ---------- */
     const DKARSA_WED = @json($customParticle !== '' && $customParticle !== 'auto' ? $customParticle : $wed);
-    const DKARSA_CUSTOM_INTENSITY = @json($customIntensity ?: 1);
+    let DKARSA_CUSTOM_INTENSITY = @json($customIntensity ?: 1);
     const DKARSA_HIDDEN_SECTIONS = @json($customHidden);
 
     /* Studio kustom: sembunyikan seksi yang dimatikan (beserta tautan HUD-nya). */

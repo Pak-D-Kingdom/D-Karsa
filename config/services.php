@@ -56,6 +56,10 @@ return [
         'wablas_domain' => env('WABLAS_DOMAIN', ''),
     ],
 
+    'dkarsa' => [
+        'admin_whatsapp' => env('DKARSA_ADMIN_WHATSAPP', ''),
+    ],
+
     'midtrans' => [
         'server_key' => env('MIDTRANS_SERVER_KEY', ''),
         'client_key' => env('MIDTRANS_CLIENT_KEY', ''),

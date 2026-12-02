@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Services\TemplateManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Couple extends Model
 {
@@ -17,7 +18,7 @@ class Couple extends Model
         'bank_name_2', 'bank_account_2', 'bank_holder_2',
         'gift_address', 'music_url', 'thank_you_note', 'story', 'dresscode', 'dresscode_colors',
         'status', 'is_in_catalog',
-        'customer_name', 'customer_phone',
+        'customer_name', 'customer_phone', 'customer_access_token',
         'amount', 'invoice_number', 'payment_status', 'payment_method', 'paid_at', 'payment_token',
     ];
 
@@ -27,6 +28,19 @@ class Couple extends Model
         'is_in_catalog' => 'boolean',
         'amount' => 'integer',
     ];
+
+    protected $hidden = [
+        'customer_access_token',
+    ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Couple $couple): void {
+            if (empty($couple->customer_access_token)) {
+                $couple->customer_access_token = Str::random(64);
+            }
+        });
+    }
 
     public function events(): HasMany
     {

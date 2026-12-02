@@ -1548,6 +1548,32 @@ class TemplateManager
             }
         }
 
+        // Konteks budaya harus menang atas nama palet global. Tanpa ini, misalnya
+        // "Adat Jawa — Midnight Navy" dapat keliru jatuh ke desain ulang tahun
+        // Midnight Soiree sebelum resolver suite adat dijalankan.
+        $cultureContexts = [
+            'adat jawa' => 'jawa',
+            'adat sunda' => 'sunda',
+            'adat minang' => 'minang',
+            'adat nusantara' => 'nusantara',
+            'minimalis modern' => 'modern',
+            'elegan & floral' => 'floral',
+            'islami' => 'islami',
+            'akad & resepsi' => 'dual',
+            'internasional' => 'intl',
+        ];
+        foreach ($cultureContexts as $context => $culture) {
+            if (! str_contains($raw, $context)) {
+                continue;
+            }
+
+            foreach (self::adatJawaMeta() as $theme) {
+                if (($theme['culture'] ?? '') === $culture && str_contains($raw, strtolower($theme['palette']))) {
+                    return $theme['key'];
+                }
+            }
+        }
+
         // 15 Template Baru Kategori Ulang Tahun
         if (str_contains($raw, 'celeste') || str_contains($raw, 'baby blue') || str_contains($raw, 'baby-blue')) {
             return 'celeste-royale-baby-blue';
@@ -3283,13 +3309,37 @@ class TemplateManager
             ],
         ];
 
-        // Yang ditawarkan hanya 179 template suite modern (× 4 paket). Template legacy tetap hidup di
-        // /demo/{key} untuk tautan lama, tetapi tidak lagi muncul di galeri builder.
-        $legacyKeys = array_keys(array_filter(self::all(), fn ($t) => ! empty($t['legacy'])));
+        // Katalog pelanggan hanya boleh menawarkan desain dengan struktur visual sendiri.
+        // Sebelumnya banyak entri suite Stitch menunjuk ke satu partial `stitch-theme` yang
+        // sama; hasilnya kartu terlihat seperti banyak template padahal perbedaannya terutama
+        // palet warna. Kunci di bawah adalah view desain penuh yang telah dibuat di branch
+        // Fonda-dev/jefri-dev. Varian shell bersama dan undangan yang sudah memakai varian itu
+        // tetap dapat dirender melalui all()/route demo demi kompatibilitas, hanya tidak dijual
+        // sebagai desain terpisah di halaman pelanggan.
+        $distinctLayoutKeys = [
+            'arctic-frost', 'arya-nature-green', 'baby-aqiqah', 'batak-heritage',
+            'botanical-emerald', 'celeste-royale-baby-blue', 'chapter-30-soft-pink',
+            'cheerful-birthday', 'chibi-red', 'clean-seminar', 'crimson-soiree-bold-red',
+            'cyber-neon-futuristic', 'editorial-cherry-blossom', 'emeraude-soiree-emerald',
+            'floral-midnight-navy', 'forest-moss-seventeen', 'formal-corporate',
+            'golden-birthday', 'green-mosque', 'halal-bihalal', 'javanese-royal',
+            'kaelen-black-gold', 'kids-birthday', 'little-prince', 'midnight-soiree-navy',
+            'minimalist-floral', 'mint-soiree-geometric', 'mocha-creme-seventeen',
+            'modern-graduate', 'orange-energy', 'raden-arya-champagne',
+            'raden-arya-warm-neutral', 'reuni-akbar', 'royal-tasmiyah',
+            'rustic-coral-peach', 'rustic-purple-dream', 'scholar-luxury',
+            'snowfall-white', 'solaris-sunset-gradient', 'syukuran-rumah',
+            'tahlilan-khusyuk', 'terra-epoque-terracotta', 'walimatul-khitan',
+            'walimatul-khitan-sahaja', 'walimatus-safar', 'wildflower-pink', 'wisuda-sarjana',
+            'custom-request',
+        ];
 
-        $themes = array_values(array_filter($themes, fn ($t) => ! in_array($t['key'] ?? '', $legacyKeys, true)));
+        $themes = array_values(array_filter(
+            $themes,
+            fn ($t) => in_array($t['key'] ?? '', $distinctLayoutKeys, true)
+        ));
 
-        // Setiap template modern dijual dalam 4 paket (Stitch: satu desain × 4 catatan paket),
+        // Setiap desain dijual dalam 4 paket (satu desain × 4 catatan paket),
         // jadi katalog menyimpan matriks harga + catatan per paket, bukan satu tier tetap.
         $tierMatrix = self::tierMatrix();
 

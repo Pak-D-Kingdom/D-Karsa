@@ -282,7 +282,7 @@ class CoupleResource extends Resource
                 ->modalHeading('ACC & Aktifkan Undangan')
                 ->modalDescription('Apakah Anda yakin ingin menyetujui (ACC) undangan ini? Setelah di-ACC, link undangan resmi akan langsung aktif dan bisa diakses publik.')
                 ->modalSubmitActionLabel('Ya, ACC & Aktifkan')
-                ->visible(fn (Couple $record) => $record->status !== 'published')
+                ->visible(fn (Couple $record) => $record->payment_status === 'paid' && $record->status !== 'published')
                 ->action(function (Couple $record) {
                     $record->update(['status' => 'published']);
                     Notification::make()
@@ -312,7 +312,7 @@ class CoupleResource extends Resource
                     return "https://api.whatsapp.com/send?phone={$cleanPhone}&text=" . urlencode($waMessage);
                 })
                 ->openUrlInNewTab()
-                ->visible(fn (Couple $record) => !empty($record->customer_phone)),
+                ->visible(fn (Couple $record) => $record->status === 'published' && !empty($record->customer_phone)),
 
             Tables\Actions\Action::make('preview')
                 ->label('Buka Undangan')

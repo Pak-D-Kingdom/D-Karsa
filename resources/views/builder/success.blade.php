@@ -1,12 +1,15 @@
 @php
-    $isPaid = ($couple->payment_status === 'paid' || $couple->status === 'published');
+    $isPaid = $couple->payment_status === 'paid';
+    $isActive = $isPaid && $couple->status === 'published';
+    $managementParams = ['slug' => $couple->slug, 'access' => $couple->customer_access_token];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $isPaid ? "Undangan Aktif & Siap Disebar" : "Menunggu Pembayaran Midtrans" }} | D'Karsa</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $isActive ? "Undangan Aktif & Siap Disebar" : ($isPaid ? "Menunggu Verifikasi Admin" : "Menunggu Pembayaran Midtrans") }} | D'Karsa</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
     
@@ -43,7 +46,7 @@
 </head>
 <body class="min-h-screen flex items-center justify-center p-4">
 
-    <div class="max-w-xl w-full bg-white rounded-3xl p-6 sm:p-10 shadow-xl {{ $isPaid ? 'border border-emerald-200' : 'border border-amber-200' }} text-center space-y-6 my-auto">
+    <div class="max-w-xl w-full bg-white rounded-3xl p-6 sm:p-10 shadow-xl {{ $isActive ? 'border border-emerald-200' : 'border border-amber-200' }} text-center space-y-6 my-auto">
         
         @if(session('payment_success'))
             <div class="p-3.5 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center justify-center gap-2 animate-bounce">
@@ -54,8 +57,8 @@
 
         {{-- D'Karsa Brand Logo & Status Icon --}}
         <div class="relative w-24 h-24 mx-auto">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo D'Karsa" class="w-24 h-24 rounded-full object-cover shadow-lg border-2 {{ $isPaid ? 'border-emerald-400' : 'border-amber-300' }}">
-            @if($isPaid)
+            <img src="{{ asset('images/logo.png') }}" alt="Logo D'Karsa" class="w-24 h-24 rounded-full object-cover shadow-lg border-2 {{ $isActive ? 'border-emerald-400' : 'border-amber-300' }}">
+            @if($isActive)
                 <span class="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 grid place-items-center text-sm shadow-md border-2 border-white" title="Undangan Aktif">
                     ✅
                 </span>
@@ -67,7 +70,7 @@
         </div>
 
         <div>
-            @if($isPaid)
+            @if($isActive)
                 <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2">
                     🎉 Pembayaran Berhasil &amp; Undangan Aktif
                 </span>
@@ -77,6 +80,16 @@
                 <p class="text-xs sm:text-sm text-ink2 mt-2 leading-relaxed">
                     Terima kasih <b>{{ $couple->customer_name ?: $couple->groom_name }}</b>! Pembayaran Anda melalui Midtrans telah terverifikasi otomatis. Undangan digital Anda kini <b>resmi dipublikasikan</b> dan siap disebarkan.
                 </p>
+            @elseif($isPaid)
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-2">
+                    Pembayaran Berhasil — Menunggu Verifikasi Admin
+                </span>
+                <h1 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+                    Pembayaran Anda Sudah Kami Terima
+                </h1>
+                <p class="text-xs sm:text-sm text-ink2 mt-2 leading-relaxed">
+                    Terima kasih <b>{{ $couple->customer_name ?: $couple->groom_name }}</b>. Tim D'Karsa sedang memeriksa data undangan Anda. Tautan publik dan generator tamu akan tersedia setelah undangan diaktifkan.
+                </p>
             @else
                 <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-2">
                     Menunggu Pembayaran Midtrans
@@ -85,10 +98,10 @@
                     Formulir Undangan Tersimpan!
                 </h1>
                 <p class="text-xs sm:text-sm text-ink2 mt-2 leading-relaxed">
-                    Terima kasih <b>{{ $couple->customer_name ?: $couple->groom_name }}</b>, data undangan Anda telah tersimpan. Silakan selesaikan pembayaran agar tautan undangan langsung aktif seketika tanpa menunggu konfirmasi manual.
+                    Terima kasih <b>{{ $couple->customer_name ?: $couple->groom_name }}</b>, data undangan Anda telah tersimpan. Silakan selesaikan pembayaran, lalu tim D'Karsa akan memverifikasi dan mengaktifkan undangan Anda.
                 </p>
                 <div class="pt-2">
-                    <a href="{{ route('midtrans.checkout', $couple->slug) }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
+                    <a href="{{ route('midtrans.checkout', $managementParams) }}" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
                         <span>💳 Selesaikan Pembayaran Midtrans</span> <span>→</span>
                     </a>
                 </div>
@@ -99,10 +112,15 @@
         <div class="p-5 rounded-2xl bg-sunk/70 border border-ink/15 text-left space-y-3">
             <div class="flex items-center justify-between border-b border-ink/10 pb-2.5">
                 <span class="text-xs font-bold uppercase tracking-wider text-ink3">Ringkasan Undangan:</span>
-                @if($isPaid)
+                @if($isActive)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                         Lunas (Midtrans) - Aktif
+                    </span>
+                @elseif($isPaid)
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        Lunas — Menunggu Verifikasi
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
@@ -139,14 +157,19 @@
         </div>
 
         {{-- Notice Card --}}
-        @if($isPaid)
+        @if($isActive)
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-left space-y-2">
                 <b class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-                    <span>🚀</span> Undangan Telah Aktif Secara Instan:
+                    <span>🚀</span> Undangan Telah Aktif:
                 </b>
                 <p class="text-[11.5px] text-emerald-900 leading-relaxed">
                     Tautan undangan resmi Anda kini sudah dapat dibuka secara luas oleh siapa saja. Anda bisa langsung membagikan tautan utama, atau menggunakan <b>Generator Nama Tamu</b> di bawah untuk mengirim undangan personal dengan nama tamu masing-masing melalui WhatsApp.
                 </p>
+            </div>
+        @elseif($isPaid)
+            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 text-left space-y-2">
+                <b class="text-xs font-bold text-amber-950 flex items-center gap-1.5"><span>🔎</span> Verifikasi Admin Sedang Berjalan</b>
+                <p class="text-[11.5px] text-amber-900 leading-relaxed">Pembayaran telah tercatat. Admin akan memeriksa kelengkapan data lalu mengaktifkan undangan dan mengirimkan tautan resmi ke WhatsApp Anda.</p>
             </div>
         @else
             <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 text-left space-y-2">
@@ -154,16 +177,16 @@
                     <span>📢</span> Alur Aktivasi Cepat:
                 </b>
                 <p class="text-[11.5px] text-amber-900 leading-relaxed">
-                    Selesaikan pembayaran melalui <a href="{{ route('midtrans.checkout', $couple->slug) }}" class="underline font-bold text-emerald-700">Midtrans Payment Gateway</a> agar sistem kami langsung mengaktifkan undangan digital Anda secara instan tanpa perlu menunggu verifikasi admin.
+                    Selesaikan pembayaran melalui <a href="{{ route('midtrans.checkout', $managementParams) }}" class="underline font-bold text-emerald-700">Midtrans Payment Gateway</a>, kemudian admin akan memverifikasi dan mengaktifkan undangan digital Anda.
                 </p>
             </div>
         @endif
 
         {{-- Tautan Undangan Utama --}}
-        <div class="p-4 rounded-2xl bg-white border {{ $isPaid ? 'border-emerald-300' : 'border-ink/15' }} text-left space-y-2 shadow-sm">
+        <div class="p-4 rounded-2xl bg-white border {{ $isActive ? 'border-emerald-300' : 'border-ink/15' }} text-left space-y-2 shadow-sm">
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-ink3 block">Tautan Undangan Utama:</span>
-                @if($isPaid)
+                @if($isActive)
                     <span class="text-[10px] text-emerald-700 bg-emerald-100 font-bold px-2 py-0.5 rounded">Telah Aktif</span>
                 @else
                     <span class="text-[10px] text-amber-700 bg-amber-100 font-bold px-2 py-0.5 rounded">Belum Aktif</span>
@@ -175,12 +198,12 @@
             @endphp
             <div class="flex items-center gap-2 bg-sunk/60 rounded-xl p-2.5 border border-ink/10">
                 <input type="text" id="mainInviteLink" readonly value="{{ $mainUrl }}"
-                       class="w-full text-xs font-mono font-bold {{ $isPaid ? 'text-brand' : 'text-ink2 cursor-not-allowed' }} bg-transparent focus:outline-none select-all" title="{{ $isPaid ? 'Tautan Resmi Undangan' : 'Tautan akan aktif setelah pembayaran' }}">
+                       class="w-full text-xs font-mono font-bold {{ $isActive ? 'text-brand' : 'text-ink2 cursor-not-allowed' }} bg-transparent focus:outline-none select-all" title="{{ $isActive ? 'Tautan Resmi Undangan' : 'Tautan akan aktif setelah verifikasi admin' }}">
                 <button type="button" onclick="copyMainLink()"
                         class="px-3.5 py-1.5 rounded-lg bg-ink/10 hover:bg-ink/20 text-ink text-xs font-bold shrink-0 transition">
                     Salin
                 </button>
-                @if($isPaid)
+                @if($isActive)
                     <a href="{{ $mainUrl }}" target="_blank"
                        class="px-3.5 py-1.5 rounded-lg bg-brand hover:bg-accent text-white text-xs font-bold shrink-0 transition flex items-center gap-1 shadow-sm">
                         <span>🌐</span> Buka
@@ -188,10 +211,10 @@
                 @endif
             </div>
             <p class="text-[10.5px] text-ink3 italic">
-                @if($isPaid)
+                @if($isActive)
                     * Tautan ini siap disebarkan ke media sosial, grup WhatsApp, maupun pesan pribadi.
                 @else
-                    * Tautan ini saat ini masih terkunci dan akan langsung otomatis terbuka setelah pembayaran selesai.
+                    * Tautan ini masih terkunci dan akan terbuka setelah pembayaran serta verifikasi admin selesai.
                 @endif
             </p>
         </div>
@@ -209,6 +232,7 @@
             }
         @endphp
 
+        @if($isActive)
         {{-- Generator Tautan Tamu & Pesan WhatsApp Mandiri --}}
         <div class="p-5 rounded-2xl bg-gradient-to-br from-pink-50/70 via-rose-50/40 to-white border border-pink-200/90 text-left space-y-3.5 shadow-sm">
             <div class="flex items-center justify-between flex-wrap gap-1">
@@ -319,9 +343,11 @@
             </div>
         </div>
 
+        @endif
+
         {{-- WhatsApp Support Button to Admin --}}
         @php
-            if ($isPaid) {
+            if ($isActive) {
                 $waCustomerMsg = "Halo Admin D'Karsa,\n\nSaya telah berhasil melakukan pembayaran undangan digital D'Karsa via Midtrans:\n" .
                     "- Pemesan: " . ($couple->customer_name ?: $couple->groom_name) . "\n" .
                     "- Acara: " . ($couple->category === 'Pernikahan' ? "{$couple->groom_name} & {$couple->bride_name}" : $couple->groom_name) . "\n" .
@@ -337,17 +363,22 @@
                     "Mohon panduan terkait pembayaran Midtrans / aktivasi undangan saya. Terima kasih!";
                 $waBtnText = "💬 Hubungi WhatsApp Admin untuk Bantuan";
             }
-            $waAdminUrl = "https://wa.me/6281234567890?text=" . urlencode($waCustomerMsg);
+            $adminPhone = preg_replace('/\D+/', '', (string) config('services.dkarsa.admin_whatsapp', ''));
+            $waAdminUrl = $adminPhone !== '' ? "https://wa.me/{$adminPhone}?text=" . urlencode($waCustomerMsg) : null;
         @endphp
 
         <div class="space-y-2.5 pt-2">
-            <a href="{{ $waAdminUrl }}" target="_blank"
+            @if($waAdminUrl)
+            <a href="{{ $waAdminUrl }}" target="_blank" rel="noopener"
                class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs tracking-wider uppercase transition flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5">
                 <span>💬</span> {{ $waBtnText }}
             </a>
             <p class="text-[10.5px] text-ink3 text-center leading-relaxed">
                 📎 <i>Ingin dibantu input daftar tamu oleh admin? Setelah chat WA terbuka, lampirkan file Excel/Word atau kirim daftar nama tamu via tombol lampiran (klip 📎) di WhatsApp.</i>
             </p>
+            @else
+            <p class="text-[10.5px] text-ink3 text-center leading-relaxed">Kontak bantuan admin sedang disiapkan. Silakan hubungi tim D'Karsa melalui kanal resmi.</p>
+            @endif
 
             <div class="grid sm:grid-cols-2 gap-2.5 pt-1">
                 <a href="{{ route('invitation.index') }}"
@@ -379,6 +410,27 @@
         const coupleTitle = @json($couple->category === 'Pernikahan' ? ($couple->groom_name . ' & ' . $couple->bride_name) : ($couple->groom_fullname ?: $couple->groom_name));
         const eventDate = @json(\Carbon\Carbon::parse($couple->wedding_date)->translatedFormat('l, d F Y'));
         const eventCategory = @json($couple->category ?? 'Pernikahan');
+        const guestStoreUrl = @json(route('invitation.guests.store'));
+        const customerAccess = @json($couple->customer_access_token);
+
+        function saveGeneratedGuests(guests) {
+            if (!Array.isArray(guests) || guests.length === 0) return;
+
+            fetch(guestStoreUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+                body: JSON.stringify({
+                    slug: @json($couple->slug),
+                    access: customerAccess,
+                    guests: guests.map((guest) => ({ name: guest.name })),
+                }),
+            }).catch(() => null);
+        }
 
         function updateGuestLink() {
             const input = document.getElementById('guestNameInput').value.trim();
@@ -423,6 +475,7 @@
         function shareWaGuest() {
             const guestName = document.getElementById('guestNameInput').value.trim() || 'Bapak/Ibu/Saudara/i';
             const guestLink = document.getElementById('guestInviteLink').value;
+            saveGeneratedGuests([{ name: guestName }]);
             
             let message = "";
             const isReligious = /keagamaan|pengajian|tahlil|doa|walimah|safar/i.test(eventCategory);
@@ -517,6 +570,7 @@
             });
 
             if (count > 0) {
+                saveGeneratedGuests(currentBatchResults);
                 resultsBox.classList.remove('hidden');
                 btnCopyAll.classList.remove('hidden');
                 badgeCount.innerText = `${count} Tamu Dihasilkan`;

@@ -36,17 +36,19 @@ class EventTemplatesTest extends TestCase
         }
     }
 
-    public function test_catalog_and_demo_data_cover_the_suite(): void
+    public function test_demo_data_covers_the_suite_while_customer_catalog_only_lists_distinct_layouts(): void
     {
         $catalogKeys = array_column(TemplateManager::getCatalogThemes(), 'key');
 
         foreach (self::eventProvider() as [$key, $name, $palette, $culture]) {
-            $this->assertContains($key, $catalogKeys, "{$key} tidak muncul di katalog builder");
-
             $couple = TemplateManager::getDemoCouple($key);
             $this->assertNotEmpty($couple->groom_name);
             $this->assertGreaterThanOrEqual(4, $couple->galleries->count());
         }
+
+        // Varian event yang memakai shell bersama tidak dipasarkan sebagai desain baru.
+        $this->assertNotContains('seminar-ruby-luxe', $catalogKeys);
+        $this->assertContains('formal-corporate', $catalogKeys);
     }
 
     public function test_each_event_demo_route_renders_the_full_invitation(): void

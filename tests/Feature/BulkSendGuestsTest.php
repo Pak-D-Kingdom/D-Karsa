@@ -2,17 +2,39 @@
 
 namespace Tests\Feature;
 
+use App\Models\Couple;
 use App\Services\WhatsAppBulkSender;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class BulkSendGuestsTest extends TestCase
 {
+    use RefreshDatabase;
+
+    private function couple(): Couple
+    {
+        return Couple::create([
+            'slug' => 'arya-kinanthi',
+            'category' => 'Pernikahan',
+            'groom_name' => 'Arya',
+            'groom_fullname' => 'Arya',
+            'bride_name' => 'Kinanthi',
+            'bride_fullname' => 'Kinanthi',
+            'wedding_date' => '2026-12-25',
+            'payment_status' => 'paid',
+            'status' => 'published',
+            'customer_access_token' => str_repeat('a', 64),
+        ]);
+    }
+
     private function payload(array $overrides = []): array
     {
+        $couple = $this->couple();
+
         return array_merge([
-            'slug' => 'arya-kinanthi',
-            'base_url' => 'http://localhost/u/arya-kinanthi',
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
             'guests' => [
                 ['name' => 'Bapak Andi Wijaya', 'phone' => '081234567890'],
                 ['name' => 'Ibu Sari & Keluarga', 'phone' => '081298765432'],
@@ -59,7 +81,7 @@ class BulkSendGuestsTest extends TestCase
             return str_contains($request->url(), '/1234567890/messages')
                 && $request['to'] === '6281234567890'
                 && str_contains($request['text']['body'], 'Bapak Andi Wijaya')
-                && str_contains($request['text']['body'], '?to=Bapak-Andi-Wijaya');
+                && str_contains($request['text']['body'], '?to=bapak-andi-wijaya');
         });
     }
 
@@ -105,10 +127,12 @@ class BulkSendGuestsTest extends TestCase
         config(['services.whatsapp.provider' => '']);
         Http::fake();
 
+        $couple = $this->couple();
         $response = $this->postJson(route('invitation.test-send'), [
             'phone' => '081234567890',
             'name' => 'Bapak Andi Wijaya',
-            'slug' => 'arya-kinanthi',
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
         ]);
 
         $response->assertOk()
@@ -118,7 +142,7 @@ class BulkSendGuestsTest extends TestCase
             ->assertJsonPath('phone', '6281234567890');
 
         $this->assertStringContainsString('https://wa.me/6281234567890?text=', $response->json('wa_me'));
-        $this->assertStringContainsString('?to=Bapak-Andi-Wijaya', $response->json('link'));
+        $this->assertStringContainsString('?to=bapak-andi-wijaya', $response->json('link'));
     }
 
     public function test_tes_kirim_cloud_memanggil_api(): void
@@ -131,9 +155,12 @@ class BulkSendGuestsTest extends TestCase
         ]);
         Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.9']]], 200)]);
 
+        $couple = $this->couple();
         $response = $this->postJson(route('invitation.test-send'), [
             'phone' => '081234567890',
             'name' => 'Bapak Andi Wijaya',
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
         ]);
 
         $response->assertOk()
@@ -150,10 +177,43 @@ class BulkSendGuestsTest extends TestCase
         config(['services.whatsapp.provider' => '']);
         Http::fake();
 
-        $response = $this->postJson(route('invitation.test-send'), ['phone' => '12']);
+        $couple = $this->couple();
+        $response = $this->postJson(route('invitation.test-send'), [
+            'phone' => '12',
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+        ]);
 
         $response->assertOk()
             ->assertJsonPath('ok', false)
             ->assertJsonPath('error', 'Nomor tidak valid');
+    }
+
+    public function test_pengiriman_menolak_token_akses_yang_tidak_sah(): void
+    {
+        $couple = $this->couple();
+
+        $this->postJson(route('invitation.bulk-send'), [
+            'slug' => $couple->slug,
+            'access' => str_repeat('b', 64),
+            'guests' => [['name' => 'Bapak Andi', 'phone' => '081234567890']],
+        ])->assertNotFound();
+    }
+
+    public function test_generator_menyimpan_daftar_tamu_pada_undangan_aktif(): void
+    {
+        $couple = $this->couple();
+
+        $this->postJson(route('invitation.guests.store'), [
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+            'guests' => [
+                ['name' => 'Bapak Andi Wijaya'],
+                ['name' => 'Ibu Sari Keluarga'],
+            ],
+        ])->assertOk()->assertJsonPath('saved', 2);
+
+        $this->assertDatabaseHas('guests', ['couple_id' => $couple->id, 'name' => 'Bapak Andi Wijaya']);
+        $this->assertDatabaseHas('guests', ['couple_id' => $couple->id, 'name' => 'Ibu Sari Keluarga']);
     }
 }

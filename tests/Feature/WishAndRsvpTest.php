@@ -6,17 +6,12 @@ use App\Models\Couple;
 use App\Models\Guest;
 use App\Models\Rsvp;
 use App\Models\Wish;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class WishAndRsvpTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        config(['database.connections.sqlite.database' => database_path('database.sqlite')]);
-        \Illuminate\Support\Facades\DB::purge('sqlite');
-        \Illuminate\Support\Facades\DB::reconnect('sqlite');
-    }
+    use RefreshDatabase;
 
     public function test_wish_and_rsvp_submission_via_ajax_creates_both_records(): void
     {

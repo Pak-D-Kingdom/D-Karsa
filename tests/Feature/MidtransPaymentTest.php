@@ -3,17 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Couple;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class MidtransPaymentTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        config(['database.connections.sqlite.database' => database_path('database.sqlite')]);
-        \Illuminate\Support\Facades\DB::purge('sqlite');
-        \Illuminate\Support\Facades\DB::reconnect('sqlite');
-    }
+    use RefreshDatabase;
 
     /**
      * Test form submission creates couple and redirects to Midtrans Checkout
@@ -35,7 +30,10 @@ class MidtransPaymentTest extends TestCase
         $couple = Couple::where('customer_phone', $uniquePhone)->first();
         $this->assertNotNull($couple);
 
-        $response->assertRedirect(route('midtrans.checkout', $couple->slug));
+        $response->assertRedirect(route('midtrans.checkout', [
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+        ]));
         $this->assertEquals('pending', $couple->payment_status);
         $this->assertEquals('pending', $couple->status);
         $this->assertEquals(110000, $couple->amount);
@@ -65,7 +63,10 @@ class MidtransPaymentTest extends TestCase
             'status' => 'pending',
         ]);
 
-        $response = $this->get(route('midtrans.checkout', $couple->slug));
+        $response = $this->get(route('midtrans.checkout', [
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+        ]));
 
         $response->assertStatus(200);
         $response->assertSee('Midtrans Payment Gateway');
@@ -75,9 +76,9 @@ class MidtransPaymentTest extends TestCase
     }
 
     /**
-     * Test Midtrans Sandbox payment simulation immediately activates invitation
+     * Test Midtrans Sandbox payment simulation leaves publication for admin verification
      */
-    public function test_midtrans_sandbox_simulation_immediately_activates_invitation(): void
+    public function test_midtrans_sandbox_simulation_marks_order_paid_but_pending_admin_verification(): void
     {
         $couple = Couple::create([
             'slug' => 'test-simulation-' . uniqid(),
@@ -100,11 +101,14 @@ class MidtransPaymentTest extends TestCase
             'method' => 'QRIS / GoPay (Midtrans Sandbox)',
         ]);
 
-        $response->assertRedirect(route('invitation.success', $couple->slug));
+        $response->assertRedirect(route('invitation.success', [
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+        ]));
 
         $couple->refresh();
         $this->assertEquals('paid', $couple->payment_status);
-        $this->assertEquals('published', $couple->status); // Instantly published without waiting for manual ACC!
+        $this->assertEquals('pending', $couple->status);
         $this->assertNotNull($couple->paid_at);
         $this->assertEquals('QRIS / GoPay (Midtrans Sandbox)', $couple->payment_method);
     }
@@ -136,9 +140,13 @@ class MidtransPaymentTest extends TestCase
             'invoice_number' => 'INV-DK-' . strtoupper(uniqid()),
             'payment_status' => 'paid',
             'status' => 'published',
+            'customer_access_token' => str_repeat('a', 64),
         ]);
 
-        $response = $this->get(route('invitation.success', $couple->slug));
+        $response = $this->get(route('invitation.success', [
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+        ]));
 
         $response->assertStatus(200);
         $response->assertSee('Undangan Anda Telah Aktif!');
@@ -146,10 +154,27 @@ class MidtransPaymentTest extends TestCase
         $response->assertSee('Telah Aktif');
     }
 
+    public function test_success_page_rejects_request_without_customer_access_token(): void
+    {
+        $couple = Couple::create([
+            'slug' => 'private-order-' . uniqid(),
+            'category' => 'Pernikahan',
+            'groom_name' => 'Gilang',
+            'groom_fullname' => 'Gilang Dirga',
+            'bride_name' => 'Nadia',
+            'bride_fullname' => 'Nadia Saphira',
+            'wedding_date' => '2026-12-10',
+            'payment_status' => 'paid',
+            'status' => 'published',
+        ]);
+
+        $this->get(route('invitation.success', $couple->slug))->assertNotFound();
+    }
+
     /**
-     * Test Midtrans Webhook Notification updates payment and activates invitation
+     * Test Midtrans Webhook Notification marks payment for admin verification
      */
-    public function test_midtrans_webhook_notification_activates_invitation(): void
+    public function test_midtrans_webhook_notification_marks_payment_pending_admin_verification(): void
     {
         $inv = 'INV-DK-' . strtoupper(uniqid());
         $couple = Couple::create([
@@ -182,15 +207,15 @@ class MidtransPaymentTest extends TestCase
 
         $couple->refresh();
         $this->assertEquals('paid', $couple->payment_status);
-        $this->assertEquals('published', $couple->status);
+        $this->assertEquals('pending', $couple->status);
         $this->assertNotNull($couple->paid_at);
         $this->assertEquals('Midtrans - GOPAY', $couple->payment_method);
     }
 
     /**
-     * Test returning from Midtrans redirect with settlement query marks couple as paid and published
+     * Test returning from Midtrans redirect with settlement query marks couple paid for review
      */
-    public function test_midtrans_redirect_return_with_settlement_query_activates_invitation(): void
+    public function test_midtrans_redirect_return_with_settlement_query_marks_payment_for_review(): void
     {
         $inv = 'INV-DK-' . strtoupper(uniqid());
         $couple = Couple::create([
@@ -208,6 +233,7 @@ class MidtransPaymentTest extends TestCase
             'invoice_number' => $inv,
             'payment_status' => 'pending',
             'status' => 'pending',
+            'customer_access_token' => str_repeat('a', 64),
         ]);
 
         $response = $this->get(route('invitation.success', [
@@ -216,14 +242,15 @@ class MidtransPaymentTest extends TestCase
             'status_code' => 200,
             'transaction_status' => 'settlement',
             'payment_type' => 'bank_transfer',
+            'access' => $couple->customer_access_token,
         ]));
 
         $response->assertStatus(200);
-        $response->assertSee('Undangan Anda Telah Aktif!');
+        $response->assertSee('Pembayaran Anda Sudah Kami Terima');
 
         $couple->refresh();
         $this->assertEquals('paid', $couple->payment_status);
-        $this->assertEquals('published', $couple->status);
+        $this->assertEquals('pending', $couple->status);
         $this->assertNotNull($couple->paid_at);
     }
 }

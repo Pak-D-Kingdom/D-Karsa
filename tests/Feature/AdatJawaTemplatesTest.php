@@ -139,19 +139,22 @@ class AdatJawaTemplatesTest extends TestCase
         $this->assertSame('javanese-royal', TemplateManager::resolveKey('3D Javanese Royal Keraton'));
     }
 
-    public function test_catalog_and_demo_data_cover_the_suite(): void
+    public function test_demo_data_covers_the_suite_while_customer_catalog_only_lists_distinct_layouts(): void
     {
         $catalogKeys = array_column(TemplateManager::getCatalogThemes(), 'key');
 
         foreach (self::adatJawaProvider() as [$key]) {
-            $this->assertContains($key, $catalogKeys, "{$key} tidak muncul di katalog builder");
-
             $couple = TemplateManager::getDemoCouple($key);
             $this->assertSame('Arya', $couple->groom_name);
             $this->assertSame('Kinanthi', $couple->bride_name);
             $this->assertCount(2, $couple->events, "{$key} harus punya Akad & Resepsi terpisah");
             $this->assertGreaterThanOrEqual(4, $couple->galleries->count());
         }
+
+        // Suite adat berbasis shell bersama tetap dapat diakses via demo/invitation lama,
+        // namun tidak muncul sebagai desain mandiri pada katalog pelanggan.
+        $this->assertNotContains('jawa-wijaya-kusuma', $catalogKeys);
+        $this->assertContains('javanese-royal', $catalogKeys);
     }
 
     public function test_each_demo_route_renders_the_full_invitation(): void

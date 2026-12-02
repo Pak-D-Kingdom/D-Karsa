@@ -132,7 +132,9 @@ class InvitationController extends Controller
         $name = strtolower($file);
 
         return match (true) {
-            str_contains($name, 'wedding') => 'Romantis',
+            str_contains($name, 'wedding'),
+            str_contains($name, 'beautiful-in-white'),
+            str_contains($name, 'you-are-the-reason') => 'Romantis',
             str_contains($name, 'celebration') => 'Ceria',
             str_contains($name, 'islamic') => 'Islami',
             str_contains($name, 'lullaby') => 'Lembut',
@@ -377,6 +379,7 @@ class InvitationController extends Controller
             'story' => $validated['story'] ?? (! empty($storyNotes) ? implode("\n", $storyNotes) : null),
             'customer_name' => $validated['customer_name'] ?? null,
             'customer_phone' => $validated['customer_phone'] ?? null,
+            'customer_access_token' => Str::random(64),
             'status' => 'pending',
             'is_in_catalog' => $request->boolean('is_in_catalog'),
         ]);
@@ -390,8 +393,8 @@ class InvitationController extends Controller
                         'couple_id' => $couple->id,
                         'title' => ! empty($evData['title']) ? $evData['title'] : 'Rangkaian Acara '.$sortOrder,
                         'date' => ! empty($evData['date']) ? $evData['date'] : $validated['wedding_date'],
-                        'start_time' => $evData['start_time'] ?? null,
-                        'end_time' => $evData['end_time'] ?? null,
+                        'start_time' => $this->normalizeTimeForStorage($evData['start_time'] ?? null),
+                        'end_time' => $this->normalizeTimeForStorage($evData['end_time'] ?? null),
                         'venue_name' => ! empty($evData['venue_name']) ? $evData['venue_name'] : 'Lokasi Acara',
                         'address' => $evData['address'] ?? null,
                         'maps_url' => ! empty($evData['maps_url']) ? MapsLinkResolver::expand($evData['maps_url']) : 'https://maps.google.com',
@@ -409,8 +412,8 @@ class InvitationController extends Controller
                     'couple_id' => $couple->id,
                     'title' => (! empty($validated['event_1_title'])) ? $validated['event_1_title'] : ($category === 'Pernikahan' ? 'Akad Nikah' : 'Acara Utama'),
                     'date' => (! empty($validated['event_1_date'])) ? $validated['event_1_date'] : $validated['wedding_date'],
-                    'start_time' => (! empty($validated['event_1_start_time'])) ? $validated['event_1_start_time'] : '08:00 WIB',
-                    'end_time' => (! empty($validated['event_1_end_time'])) ? $validated['event_1_end_time'] : '10:00 WIB',
+                    'start_time' => $this->normalizeTimeForStorage($validated['event_1_start_time'] ?? '08:00'),
+                    'end_time' => $this->normalizeTimeForStorage($validated['event_1_end_time'] ?? '10:00'),
                     'venue_name' => (! empty($validated['event_1_venue'])) ? $validated['event_1_venue'] : 'Masjid / Lokasi Acara',
                     'address' => $validated['event_1_address'] ?? null,
                     'maps_url' => (! empty($validated['event_1_maps_url'])) ? MapsLinkResolver::expand($validated['event_1_maps_url']) : 'https://maps.google.com',
@@ -426,8 +429,8 @@ class InvitationController extends Controller
                     'couple_id' => $couple->id,
                     'title' => (! empty($validated['event_2_title'])) ? $validated['event_2_title'] : ($category === 'Pernikahan' ? 'Resepsi Pernikahan' : 'Ramah Tamah & Tasyakuran'),
                     'date' => (! empty($validated['event_2_date'])) ? $validated['event_2_date'] : $validated['wedding_date'],
-                    'start_time' => (! empty($validated['event_2_start_time'])) ? $validated['event_2_start_time'] : '11:00 WIB',
-                    'end_time' => (! empty($validated['event_2_end_time'])) ? $validated['event_2_end_time'] : '14:00 WIB',
+                    'start_time' => $this->normalizeTimeForStorage($validated['event_2_start_time'] ?? '11:00'),
+                    'end_time' => $this->normalizeTimeForStorage($validated['event_2_end_time'] ?? '14:00'),
                     'venue_name' => (! empty($validated['event_2_venue'])) ? $validated['event_2_venue'] : 'Ballroom / Gedung Serbaguna',
                     'address' => $validated['event_2_address'] ?? null,
                     'maps_url' => (! empty($validated['event_2_maps_url'])) ? MapsLinkResolver::expand($validated['event_2_maps_url']) : 'https://maps.google.com',
@@ -484,12 +487,37 @@ class InvitationController extends Controller
             }
         }
 
-        return redirect()->route('midtrans.checkout', ['slug' => $couple->slug]);
+        $this->rememberCustomerOrderAccess($request, $couple);
+
+        return redirect()->route('midtrans.checkout', [
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+        ]);
+    }
+
+    /**
+     * Kolom event menggunakan tipe SQL TIME. Builder boleh menampilkan "WIB",
+     * tetapi nilai yang disimpan wajib berbentuk HH:MM:SS.
+     */
+    private function normalizeTimeForStorage(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (preg_match('/\b([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?\b/', $value, $matches)) {
+            return sprintf('%02d:%02d:%02d', (int) $matches[1], (int) $matches[2], isset($matches[3]) ? (int) $matches[3] : 0);
+        }
+
+        return null;
     }
 
     public function success(Request $request, string $slug)
     {
         $couple = Couple::with('events')->where('slug', $slug)->firstOrFail();
+        abort_unless($this->customerCanManageOrder($request, $couple), 404);
 
         // Verifikasi pembayaran Midtrans jika belum berstatus 'paid'
         if ($couple->payment_status !== 'paid') {
@@ -513,7 +541,7 @@ class InvitationController extends Controller
                             'Midtrans - ' . strtoupper($paymentType),
                             $trxId
                         );
-                        session()->flash('payment_success', 'Pembayaran via Midtrans berhasil diverifikasi! Undangan Anda kini telah aktif.');
+                        session()->flash('payment_success', 'Pembayaran berhasil diverifikasi. Undangan akan aktif setelah pemeriksaan admin.');
                     }
                 } elseif (
                     app()->environment(['local', 'testing'])
@@ -526,7 +554,7 @@ class InvitationController extends Controller
                         'Midtrans Sandbox - ' . strtoupper($request->query('payment_type', 'QRIS')),
                         $orderId
                     );
-                    session()->flash('payment_success', 'Pembayaran via Midtrans berhasil diverifikasi! Undangan Anda kini telah aktif.');
+                    session()->flash('payment_success', 'Pembayaran berhasil diverifikasi. Undangan akan aktif setelah pemeriksaan admin.');
                 }
             }
         }
@@ -1224,17 +1252,24 @@ class InvitationController extends Controller
         $data = $request->validate([
             'phone' => 'required|string|max:30',
             'name' => 'nullable|string|max:150',
-            'slug' => 'nullable|string|max:150',
-            'tier' => 'nullable|string|max:50',
+            'slug' => 'required|string|max:150',
+            'access' => 'required|string|size:64',
         ]);
 
+        $couple = Couple::where('slug', $data['slug'])->firstOrFail();
+        abort_unless($couple->status === 'published' && $this->customerCanManageOrder($request, $couple), 404);
+
         $name = trim((string) ($data['name'] ?? '')) ?: 'Bapak/Ibu Tamu';
-        $baseUrl = url('/undangan/'.($data['slug'] ?? 'undangan-anda'));
-        if (($data['tier'] ?? '') === 'kustom' || $request->query('tier') === 'kustom') {
+        $guest = $couple->guests()->firstOrCreate(
+            ['name' => $name],
+            ['phone' => $data['phone'], 'quota' => 2],
+        );
+        $baseUrl = url('/undangan/'.$couple->slug);
+        if (str_contains(strtolower($couple->package_name ?? ''), 'kustom') || str_contains(strtolower($couple->package_name ?? ''), 'luxury')) {
             $baseUrl .= '?tier=kustom';
         }
         $sep = str_contains($baseUrl, '?') ? '&' : '?';
-        $link = $baseUrl.$sep.'to='.rawurlencode($this->guestNameSlug($name));
+        $link = $baseUrl.$sep.'to='.rawurlencode($guest->slug);
         $outcome = $sender->send((string) $data['phone'], $name, $link);
         $phone = $sender->normalizePhone((string) $data['phone']);
 
@@ -1256,20 +1291,18 @@ class InvitationController extends Controller
     public function bulkSendGuests(Request $request, WhatsAppBulkSender $sender): JsonResponse
     {
         $data = $request->validate([
-            'slug' => 'nullable|string|max:150',
-            'base_url' => 'nullable|string|max:500',
-            'tier' => 'nullable|string|max:50',
+            'slug' => 'required|string|max:150',
+            'access' => 'required|string|size:64',
             'guests' => 'required|array|min:1|max:50',
             'guests.*.name' => 'required|string|max:150',
             'guests.*.phone' => 'required|string|max:30',
         ]);
 
-        $base = rtrim((string) ($data['base_url'] ?? ''), '/');
-        if ($base === '') {
-            $base = url('/undangan/'.($data['slug'] ?: 'undangan-anda'));
-        }
-        $tier = $data['tier'] ?? $request->query('tier');
-        if ($tier === 'kustom' && ! str_contains($base, 'tier=kustom')) {
+        $couple = Couple::where('slug', $data['slug'])->firstOrFail();
+        abort_unless($couple->status === 'published' && $this->customerCanManageOrder($request, $couple), 404);
+
+        $base = url('/undangan/'.$couple->slug);
+        if (str_contains(strtolower($couple->package_name ?? ''), 'kustom') || str_contains(strtolower($couple->package_name ?? ''), 'luxury')) {
             $base .= (str_contains($base, '?') ? '&' : '?').'tier=kustom';
         }
         $sep = str_contains($base, '?') ? '&' : '?';
@@ -1277,7 +1310,11 @@ class InvitationController extends Controller
         $results = [];
         foreach ($data['guests'] as $index => $guest) {
             $name = trim((string) $guest['name']);
-            $link = $base.$sep.'to='.rawurlencode($this->guestNameSlug($name));
+            $storedGuest = $couple->guests()->firstOrCreate(
+                ['name' => $name],
+                ['phone' => $guest['phone'], 'quota' => 2],
+            );
+            $link = $base.$sep.'to='.rawurlencode($storedGuest->slug);
             $outcome = $sender->send((string) $guest['phone'], $name, $link);
 
             $results[] = [
@@ -1296,6 +1333,64 @@ class InvitationController extends Controller
             'failed' => count(array_filter($results, fn ($row) => ! $row['ok'])),
             'results' => $results,
         ]);
+    }
+
+    public function saveGuests(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'slug' => 'required|string|max:150',
+            'access' => 'required|string|size:64',
+            'guests' => 'required|array|min:1|max:100',
+            'guests.*.name' => 'required|string|max:150',
+        ]);
+
+        $couple = Couple::where('slug', $data['slug'])->firstOrFail();
+        abort_unless($couple->status === 'published' && $this->customerCanManageOrder($request, $couple), 404);
+
+        $guests = collect($data['guests'])
+            ->map(function (array $guest) use ($couple): Guest {
+                return $couple->guests()->firstOrCreate(
+                    ['name' => trim($guest['name'])],
+                    ['quota' => 2],
+                );
+            });
+
+        return response()->json([
+            'saved' => $guests->count(),
+            'guests' => $guests->map(fn (Guest $guest): array => [
+                'name' => $guest->name,
+                'slug' => $guest->slug,
+            ])->values(),
+        ]);
+    }
+
+    private function customerCanManageOrder(Request $request, Couple $couple): bool
+    {
+        if (Filament::getPanel('admin')->auth()->check()) {
+            return true;
+        }
+
+        $access = (string) $request->input('access', $request->query('access', ''));
+        $sessionTokens = $request->session()->get('dkarsa_customer_order_tokens', []);
+        $sessionToken = $sessionTokens[$couple->id] ?? null;
+
+        $hasProvidedToken = $access !== '' && hash_equals((string) $couple->customer_access_token, $access);
+        $hasSessionToken = is_string($sessionToken) && hash_equals((string) $couple->customer_access_token, $sessionToken);
+
+        if (! $hasProvidedToken && ! $hasSessionToken) {
+            return false;
+        }
+
+        $this->rememberCustomerOrderAccess($request, $couple);
+
+        return true;
+    }
+
+    private function rememberCustomerOrderAccess(Request $request, Couple $couple): void
+    {
+        $tokens = $request->session()->get('dkarsa_customer_order_tokens', []);
+        $tokens[$couple->id] = $couple->customer_access_token;
+        $request->session()->put('dkarsa_customer_order_tokens', $tokens);
     }
 
     /**

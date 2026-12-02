@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 Route::get('/', [InvitationController::class, 'index'])->name('invitation.index');
 Route::get('/buat-undangan', [InvitationController::class, 'create'])->name('invitation.create');
 Route::get('/buat-undangan/contoh-tamu', [InvitationController::class, 'guestTemplateSample'])->name('invitation.guest-sample');
+Route::post('/buat-undangan/simpan-tamu', [InvitationController::class, 'saveGuests'])->middleware('throttle:60,1')->name('invitation.guests.store');
 Route::post('/buat-undangan/kirim-tamu', [InvitationController::class, 'bulkSendGuests'])->middleware('throttle:120,1')->name('invitation.bulk-send');
 Route::post('/buat-undangan/tes-wa', [InvitationController::class, 'testSendGuest'])->middleware('throttle:12,1')->name('invitation.test-send');
 Route::post('/buat-undangan', [InvitationController::class, 'store'])->middleware('throttle:12,1')->name('invitation.store');

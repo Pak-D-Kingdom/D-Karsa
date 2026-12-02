@@ -26,21 +26,21 @@
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                     },
                     colors: {
-                        brand: '#f63854',
-                        accent: '#cf2445',
-                        gold: '#d4af37',
-                        ink: '#1c1417',
-                        ink2: '#4a3f43',
-                        ink3: '#7a6f73',
-                        blush: '#fdf4f5',
-                        sunk: '#faf0f2',
+                        brand: '#f97316',
+                        accent: '#ea580c',
+                        gold: '#f59e0b',
+                        ink: '#1b1416',
+                        ink2: '#55474b',
+                        ink3: '#75686c',
+                        blush: '#fff8f3',
+                        sunk: '#fef3ec',
                     }
                 }
             }
         }
     </script>
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; color: #1c1417; background-color: #faf5f6; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; color: #1b1416; background-color: #fffcfc; }
         .font-serif { font-family: 'Playfair Display', Georgia, serif; }
         .font-cinzel { font-family: 'Cinzel', Georgia, serif; }
         .font-cursive { font-family: 'Beau Rivage', 'Great Vibes', cursive; }
@@ -53,8 +53,8 @@
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .step-pill.active { background-color: #f63854; color: #ffffff; border-color: #f63854; box-shadow: 0 4px 12px rgba(246, 56, 84, 0.25); }
-        .step-pill.completed { background-color: #fdf4f5; color: #cf2445; border-color: #f63854; }
+        .step-pill.active { background-color: #f97316; color: #ffffff; border-color: #f97316; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25); }
+        .step-pill.completed { background-color: #fff8f3; color: #ea580c; border-color: #f97316; }
 
         /* ========================================================
            GLOBAL BUTTON ANIMATIONS (Seluruh Tombol di Builder)
@@ -240,33 +240,34 @@
 <body class="min-h-screen flex flex-col justify-between antialiased overflow-x-hidden w-full max-w-full">
 
     {{-- TOP NAVBAR --}}
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-ink/10 py-2.5 sm:py-3.5 px-3 sm:px-8 shadow-sm">
-        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3">
-            <a href="{{ route('invitation.index') }}" class="flex items-center gap-2 sm:gap-2.5 group shrink-0 min-w-0" title="Kembali ke Beranda D'Karsa">
-                <img src="{{ asset('images/logo.png') }}" alt="Logo D'Karsa" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover shadow-md border border-amber-300/80 group-hover:scale-105 transition shrink-0">
-                <div class="min-w-0">
-                    <b class="text-xs sm:text-base font-serif font-bold text-ink group-hover:text-brand transition block leading-tight truncate">D'Karsa</b>
-                    <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider sm:tracking-widest text-ink3 block truncate">
-                        <span class="hidden sm:inline">Invitation </span>Builder
-                    </span>
-                </div>
-            </a>
-
-            {{-- Top Bar Quick Actions: Template Selector, Reset, Preview, and Home --}}
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button type="button" onclick="openTemplateModal()" class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs font-bold text-ink hover:text-brand bg-sunk/80 hover:bg-sunk transition flex items-center gap-1 sm:gap-1.5 border border-ink/15 shadow-sm" title="Pilih Template Desain">
-                    <span>🎨</span> <span class="hidden md:inline">Pilih</span> <span>Template</span>
-                </button>
-                <button type="button" onclick="resetFormToTemplateDefaults()" class="hidden sm:flex px-3 py-1.5 rounded-full text-xs font-bold text-ink2 hover:text-rose-600 bg-sunk/80 hover:bg-rose-50 transition items-center gap-1 border border-ink/15 shadow-sm" title="Kembalikan semua isian ke data bawaan template">
-                    <span>🔄</span> <span class="hidden md:inline">Reset</span> <span>Default</span>
-                </button>
-                {{-- Preview button: hidden on mobile device view because floating Live Preview button is already active at the bottom right --}}
-                <button type="button" onclick="openPreviewModal()" class="hidden sm:flex px-4 py-1.5 rounded-full text-xs font-bold text-white bg-brand hover:bg-accent transition items-center gap-1.5 shadow-md shadow-brand/20" title="Buka Live Preview">
-                    <span>👁️</span> <span>Preview</span>
-                </button>
-                <a href="{{ route('invitation.index') }}" class="px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold text-ink3 hover:text-ink hover:bg-sunk transition flex items-center gap-1 border border-ink/10" title="Kembali ke Beranda">
-                    <span>←</span> <span class="hidden md:inline">Beranda</span>
+    <header id="nav-wrapper" class="w-full h-16 sm:h-20 relative">
+        <div id="nav" aria-label="Navigasi utama" class="fixed top-0 left-0 right-0 z-50 w-full bg-white/95 backdrop-blur-xl border-b border-orange-100 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-4">
+                {{-- Logo Brand --}}
+                <a href="{{ route('invitation.index') }}" class="inline-flex items-center gap-2 sm:gap-3 group shrink-0 min-w-0" title="Kembali ke Beranda D'Karsa">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo D'Karsa" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl object-cover shadow-sm border border-orange-200 group-hover:scale-105 transition duration-300 shrink-0">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-serif font-black text-lg sm:text-xl text-ink group-hover:text-orange-600 transition tracking-tight">D'Karsa</span>
+                            <span class="hidden sm:inline-block text-[9px] font-extrabold uppercase tracking-widest text-orange-700 bg-orange-100/90 px-2 py-0.5 rounded-full">Builder</span>
+                        </div>
+                        <span class="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider sm:tracking-widest text-ink3 block truncate">Digital Platform</span>
+                    </div>
                 </a>
+
+                {{-- Top Bar Quick Actions: Reset, Preview, and Home --}}
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <button type="button" onclick="resetFormToTemplateDefaults()" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl text-xs font-bold text-ink2 hover:text-rose-600 hover:bg-rose-50/70 border border-ink/10 transition items-center gap-1.5 whitespace-nowrap" title="Kembalikan semua isian ke data bawaan template">
+                        <span>🔄</span> <span class="hidden md:inline">Reset</span> <span>Default</span>
+                    </button>
+                    {{-- Preview button: hidden on mobile device view because floating Live Preview button is already active at the bottom right --}}
+                    <button type="button" onclick="openPreviewModal()" class="hidden sm:inline-flex px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 hover:from-orange-600 hover:to-amber-600 shadow-md shadow-orange-500/25 hover:shadow-lg hover:shadow-orange-500/35 hover:-translate-y-0.5 active:translate-y-0 transition items-center gap-1.5 whitespace-nowrap" title="Buka Live Preview">
+                        <span>👁️</span> <span>Preview</span>
+                    </button>
+                    <a href="{{ route('invitation.index') }}" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-ink2 hover:text-orange-600 hover:bg-orange-50/70 border border-ink/10 transition inline-flex items-center gap-1 whitespace-nowrap" title="Kembali ke Beranda">
+                        <span>←</span> <span class="hidden md:inline">Beranda</span>
+                    </a>
+                </div>
             </div>
         </div>
     </header>
@@ -932,22 +933,21 @@
                         </div>
                     </div>
                 </div>
-                <div class="space-y-2 pt-2 border-t border-ink/10">
-                    <div class="flex items-center justify-between gap-2">
+                <div class="space-y-3 pt-5 mt-3 border-t border-ink/10">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-ink2">Desain Sesuai Kategori Terpilih</label>
-                        <span id="quickTemplateCount" class="text-[10px] font-bold text-ink3 whitespace-nowrap">— desain</span>
+                        <span id="quickTemplateCount" class="text-[10px] font-bold text-brand bg-brand/10 px-2.5 py-1 rounded-full whitespace-nowrap">— desain</span>
                     </div>
-                    <div id="quickTemplateStrip" class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"></div>
-                    <p class="text-[10px] text-ink3" id="quickTemplateHint">Geser untuk melihat desain lain pada bab &amp; sub-bab yang sama.</p>
+                    <div class="rounded-2xl border border-ink/10 bg-sunk/45 p-2.5 sm:p-3">
+                        <div id="quickTemplateStrip" class="flex gap-3 overflow-x-auto pb-2 px-0.5 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"></div>
+                    </div>
+                    <p class="text-[10px] leading-relaxed text-ink3 px-1" id="quickTemplateHint">Geser untuk melihat desain lain pada bab &amp; sub-bab yang sama.</p>
                 </div>
 
                 {{-- Template Desain Aktif Card (Bisa diganti kapan saja via modal & dipreview) --}}
-                <div class="space-y-2 pt-2 border-t border-ink/10">
+                <div class="space-y-3 pt-5 mt-4 border-t border-ink/10">
                     <div class="flex items-center justify-between">
                         <label class="block text-xs font-bold uppercase tracking-wider text-ink2">Template Desain Terpilih *</label>
-                        <button type="button" onclick="openTemplateModal()" class="text-xs font-bold text-brand hover:underline flex items-center gap-1">
-                            <span>🎨</span> <span>Katalog Template</span>
-                        </button>
                     </div>
 
                     <div id="activeTemplateCard" class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-brand/5 via-blush to-amber-50/40 border-2 border-brand/20 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
@@ -976,15 +976,9 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0 flex-wrap">
-                            <button type="button" onclick="resetFormToTemplateDefaults()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-ink2 hover:text-rose-600 bg-white hover:bg-rose-50 transition flex items-center gap-1.5 border border-ink/15 shadow-sm" title="Kembalikan semua input ke data default template">
-                                <span>🔄</span> <span>Reset Default</span>
-                            </button>
+                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
                             <button type="button" onclick="openTemplateModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-ink hover:text-brand bg-white hover:bg-sunk transition flex items-center gap-1.5 border border-ink/15 shadow-sm">
                                 <span>🎨</span> <span>Ganti Template</span>
-                            </button>
-                            <button type="button" onclick="openPreviewModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand hover:bg-accent transition flex items-center gap-1.5 shadow-md shadow-brand/25">
-                                <span>👁️</span> <span>Live Preview</span>
                             </button>
                         </div>
                     </div>
@@ -2201,6 +2195,9 @@ onblur="normalizeMapsLink(this)"
         window._isInitialLoading = true;
         window._isRestoringDraft = false;
         window._hasPendingDraftPrompt = false;
+        window._draftDiscarded = false;
+        // Media draf baru boleh dikirim sesudah pengguna mengunggah foto atau memilih Pulihkan Draf.
+        window._previewMediaEnabled = false;
 
         let currentStep = 1;
         const totalSteps = 6;
@@ -3595,11 +3592,11 @@ onblur="normalizeMapsLink(this)"
                 const on = t.name === currentSelectedTheme;
                 const safeName = String(t.name).replace(/'/g, "\\'");
                 return `<button type="button" onclick="selectTemplate('${safeName}', false); renderQuickTemplateStrip();"
-                    class="snap-start shrink-0 w-[88px] text-left rounded-xl overflow-hidden border bg-white transition ${on ? 'border-brand ring-2 ring-brand/30' : 'border-ink/12 hover:border-brand'}">
-                    <img src="${t.img}" alt="${t.name}" loading="lazy" class="w-full h-[64px] object-cover bg-sunk">
-                    <div class="p-1.5">
-                        <b class="block text-[9.5px] leading-tight text-ink line-clamp-2">${t.name}</b>
-                        <span class="block text-[8.5px] font-bold text-brand mt-0.5">${t.price}</span>
+                    class="snap-start shrink-0 w-[116px] sm:w-[132px] text-left rounded-xl overflow-hidden border bg-white shadow-sm transition ${on ? 'border-brand ring-2 ring-brand/30 shadow-brand/10' : 'border-ink/12 hover:border-brand'}">
+                    <img src="${t.img}" alt="${t.name}" loading="lazy" class="w-full h-[76px] sm:h-[84px] object-cover bg-sunk">
+                    <div class="p-2 sm:p-2.5">
+                        <b class="block text-[10px] leading-snug text-ink line-clamp-2 min-h-[2.5em]">${t.name}</b>
+                        <span class="block text-[9px] font-bold text-brand mt-1">${t.price}</span>
                     </div>
                 </button>`;
             }).join('') || '<p class="text-[11px] text-ink3 py-3">Belum ada desain untuk kategori ini.</p>';
@@ -3663,6 +3660,29 @@ onblur="normalizeMapsLink(this)"
         function pickStyle(style) {
             activeStyle = style;
             renderStyleColors();
+
+            // Katalog warna historis masih menyimpan beberapa key suite lama. Saat gaya
+            // dipilih, aktifkan swatch pertama agar perubahan gaya langsung terlihat pada
+            // preview, lalu resolver di bawah memilih desain unik yang tersedia.
+            const sub = document.getElementById('subCategorySelect')?.value || '';
+            const firstItem = catalogForSub(sub).find((item) => item.l3_style === style);
+            if (firstItem) pickSwatch(firstItem.code);
+        }
+
+        function resolveSelectableTemplate(item) {
+            const direct = allTemplatesData.find((template) =>
+                template.key === item.template_key || template.template_key === item.template_key
+            );
+            if (direct) return direct;
+
+            // Varian lama yang berbagi satu shell dialihkan ke desain penuh dalam kategori
+            // yang sama. Prioritaskan nama/deskripsi yang benar-benar menyebut gaya pilihan.
+            const { category, subCategory } = getCurrentFormCategory();
+            const candidates = allTemplatesData.filter((template) => templateMatchesCategory(template, category, subCategory));
+            const styleNeedle = (item.l3_style || '').toLowerCase().includes('geometr') ? 'geometr' : 'minimal';
+            return candidates.find((template) =>
+                `${template.name || ''} ${template.desc || ''} ${template.badge || ''}`.toLowerCase().includes(styleNeedle)
+            ) || candidates[0] || null;
         }
 
         function selectedTier() {
@@ -3690,11 +3710,14 @@ onblur="normalizeMapsLink(this)"
                 btn.classList.toggle('bg-blush/40', on);
             });
 
-            const themeInput = document.getElementById('selectedThemeInput');
-            if (themeInput) themeInput.value = item.template_key;
-
-            const iframe = document.getElementById('builderLivePreviewIframe');
-            if (iframe) iframe.src = withTier(item.demo_url + '?preview=1');
+            // Satu jalur pemilihan untuk warna, kartu aktif, dan Live Preview.
+            // Sebelumnya swatch hanya mengubah iframe sehingga kartu aktif tertinggal.
+            const template = resolveSelectableTemplate(item);
+            if (template) {
+                selectTemplate(template.template_key || template.key || template.name, false);
+            } else {
+                showBuilderToast('Belum ada desain unik untuk kategori ini. Pilih desain lain atau gunakan Kustom.', '⚠️');
+            }
 
             applyTierRecommendation(item);
         }
@@ -4512,6 +4535,9 @@ onblur="normalizeMapsLink(this)"
         /* Foto pratinjau (cover/mempelai/galeri) dikirim ulang setiap iframe selesai dimuat,
            karena iframe reload tiap kali isian berubah. */
         function previewPhotoPayload() {
+            if (!window._previewMediaEnabled) {
+                return { cover: '', groom: '', bride: '', gallery: [] };
+            }
             // Form menyimpan salinan base64 di input tersembunyi — itu sumber paling andal,
             // storage dipakai sebagai cadangan untuk tab undangan yang dibuka belakangan.
             const read = (key, inputId) => {
@@ -4612,6 +4638,7 @@ onblur="normalizeMapsLink(this)"
 
                 shrinkImageFile(input.files[0], maxSide).then((dataUrl) => {
                     if (!dataUrl) { return; }
+                    window._previewMediaEnabled = true;
                     const img = document.getElementById(targetImgId);
                     if (img) img.src = dataUrl;
 
@@ -4708,6 +4735,58 @@ onblur="normalizeMapsLink(this)"
             } else {
                 previewEl.innerHTML = `📅 <span class="text-ink font-semibold">${formatted}</span>`;
                 previewEl.className = 'event-date-preview text-[10px] text-ink font-medium mt-1';
+            }
+        }
+
+        // Draf dan cache media dipisahkan agar base64 foto tidak membebani payload draf.
+        // Saat draf dibuang, keduanya wajib dibersihkan agar preview tidak memakai foto lama.
+        function clearDraftPreviewMedia() {
+            const mediaKeys = ['groom_photo', 'bride_photo', 'cover_photo', 'gallery_photos'];
+            try {
+                mediaKeys.forEach((key) => {
+                    sessionStorage.removeItem('dkarsa_preview_' + key);
+                    localStorage.removeItem('dkarsa_preview_' + key);
+                });
+            } catch (e) {}
+
+            ['groom', 'bride', 'cover'].forEach((type) => {
+                const fileInput = document.getElementById(type + 'PhotoInput');
+                const base64Input = document.getElementById(type + 'PhotoBase64');
+                if (fileInput) fileInput.value = '';
+                if (base64Input) base64Input.value = '';
+            });
+
+            const template = allTemplatesData.find((item) => item.name === currentSelectedTheme) || allTemplatesData[0];
+            const previewDefaults = {
+                groom: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200',
+                bride: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200',
+                cover: template?.default_cover || template?.img || '',
+            };
+            Object.entries(previewDefaults).forEach(([type, source]) => {
+                const image = document.getElementById(type + 'PreviewImg');
+                if (image && source) image.src = source;
+            });
+
+            // Iframe template yang sudah termuat memiliki DOM sendiri. Reset langsung
+            // agar foto dari draf lama tidak sempat bertahan sampai reload berikutnya.
+            const previewFrame = document.getElementById('builderLivePreviewIframe');
+            if (previewFrame?.contentWindow) {
+                Object.entries(previewDefaults).forEach(([target, defaultUrl]) => {
+                    previewFrame.contentWindow.postMessage({
+                        type: 'RESET_PREVIEW_PHOTO',
+                        target,
+                        defaultUrl,
+                    }, '*');
+                });
+                previewFrame.contentWindow.postMessage({ type: 'RESET_PREVIEW_GALLERY' }, '*');
+            }
+
+            if (typeof builderGalleryItems !== 'undefined') {
+                builderGalleryItems = [];
+                if (typeof syncGalleryStateAndUI === 'function') syncGalleryStateAndUI();
+            } else {
+                const galleryInput = document.getElementById('galleryPhotosBase64');
+                if (galleryInput) galleryInput.value = '';
             }
         }
 
@@ -5226,9 +5305,7 @@ onblur="normalizeMapsLink(this)"
                 const storyEl = document.getElementById('storyInput');
                 const frame = document.getElementById('builderLivePreviewIframe');
                 if (!storyEl || !frame) return;
-                const parseStory = (raw) => raw.split(/
-?
-/)
+                const parseStory = (raw) => raw.split(/\r?\n/)
                     .map(l => l.trim()).filter(Boolean)
                     .map(l => { const p = l.split('|').map(x => x.trim()); return { year: p[0] || '', title: p[1] || p[0] || '', text: p[2] || '' }; })
                     .filter(it => it.title);
@@ -5434,6 +5511,7 @@ onblur="normalizeMapsLink(this)"
                 }
 
                 syncGalleryStateAndUI();
+                window._previewMediaEnabled = true;
                 showBuilderToast(`Berhasil menambahkan ${newItems.length} foto ke galeri.`, '📸');
             } catch (err) {
                 console.error('Error memproses foto galeri:', err);
@@ -6054,7 +6132,7 @@ onblur="normalizeMapsLink(this)"
             }
 
             // Segera simpan ke draf jika bukan sedang dalam inisialisasi awal atau restorasi draf
-            if (!window._isInitialLoading && !window._isRestoringDraft && !window._hasPendingDraftPrompt && typeof saveDraftToStorage === 'function') {
+            if (!window._isInitialLoading && !window._isRestoringDraft && !window._hasPendingDraftPrompt && !window._draftDiscarded && typeof saveDraftToStorage === 'function') {
                 saveDraftToStorage();
             }
         }
@@ -6217,11 +6295,15 @@ onblur="normalizeMapsLink(this)"
         }
 
         let previewDebounceTimer = null;
+        // Diubah saat draf dibuang agar URL iframe pasti baru, bukan DOM preview lama.
+        let previewResetNonce = null;
 
         // Build URLSearchParams from current builder form state
         function getLivePreviewParams() {
             const params = new URLSearchParams();
             params.set('preview', '1');
+            if (window._previewMediaEnabled) params.set('preview_media', '1');
+            if (previewResetNonce) params.set('_preview_reset', previewResetNonce);
 
             const selectedCatVal = document.querySelector('input[name="category"]:checked')?.value || 'Pernikahan';
             const subCatVal = document.getElementById('hiddenSubCategoryInput')?.value || '';
@@ -6458,6 +6540,7 @@ onblur="normalizeMapsLink(this)"
         }
 
         let currentLoadedTemplateKey = null;
+        let currentLoadedPreviewUrl = null;
 
         function updateLivePreviewContent(immediate = false, forceReload = false) {
             if (previewDebounceTimer) {
@@ -6481,9 +6564,12 @@ onblur="normalizeMapsLink(this)"
                     }
 
                     // Only reload iframe when explicitly forced, when template changed, or if iframe has no src
-                    const needsReload = forceReload || (currentKey !== canonicalKey) || !iframe.src;
+                    // Data form diterapkan server-side melalui query preview. Karena itu
+                    // perubahan data harus me-reload iframe meskipun tema tetap sama.
+                    const needsReload = forceReload || (currentKey !== canonicalKey) || (currentLoadedPreviewUrl !== targetUrl) || !iframe.src;
                     if (needsReload) {
                         currentLoadedTemplateKey = canonicalKey;
+                        currentLoadedPreviewUrl = targetUrl;
                         iframe.src = targetUrl;
                     }
                 }
@@ -6547,6 +6633,7 @@ onblur="normalizeMapsLink(this)"
             if (cleanDemo) {
                 const targetUrl = `/demo/${canonicalKey}`;
                 currentLoadedTemplateKey = canonicalKey;
+                currentLoadedPreviewUrl = targetUrl;
                 if (iframe && iframe.getAttribute('src') !== targetUrl) {
                     iframe.src = targetUrl;
                 }
@@ -6717,29 +6804,31 @@ onblur="normalizeMapsLink(this)"
                 // Satu paket media: cover + mempelai + galeri, supaya tidak ada foto yang tertinggal.
                 pushPreviewMedia(iframe);
 
-                const groomBase64 = document.getElementById('groomPhotoBase64')?.value || localStorage.getItem('dkarsa_preview_groom_photo') || sessionStorage.getItem('dkarsa_preview_groom_photo');
-                if (groomBase64) {
-                    iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_PHOTO', target: 'groom', photoUrl: groomBase64, dataUrl: groomBase64 }, '*');
-                }
-                const brideBase64 = document.getElementById('bridePhotoBase64')?.value || localStorage.getItem('dkarsa_preview_bride_photo') || sessionStorage.getItem('dkarsa_preview_bride_photo');
-                if (brideBase64) {
-                    iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_PHOTO', target: 'bride', photoUrl: brideBase64, dataUrl: brideBase64 }, '*');
-                }
-                const coverBase64 = document.getElementById('coverPhotoBase64')?.value || localStorage.getItem('dkarsa_preview_cover_photo') || sessionStorage.getItem('dkarsa_preview_cover_photo');
-                if (coverBase64) {
-                    iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_PHOTO', target: 'cover', photoUrl: coverBase64, dataUrl: coverBase64 }, '*');
-                }
-                let galleryBase64 = document.getElementById('galleryPhotosBase64')?.value;
-                if (!galleryBase64) {
-                    galleryBase64 = localStorage.getItem('dkarsa_preview_gallery_photos') || sessionStorage.getItem('dkarsa_preview_gallery_photos');
-                }
-                if (galleryBase64) {
-                    try {
-                        const parsedGal = typeof galleryBase64 === 'string' ? JSON.parse(galleryBase64) : galleryBase64;
-                        if (Array.isArray(parsedGal) && parsedGal.length > 0) {
-                            iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_GALLERY', images: parsedGal, photos: parsedGal }, '*');
-                        }
-                    } catch(e) {}
+                if (window._previewMediaEnabled) {
+                    const groomBase64 = document.getElementById('groomPhotoBase64')?.value || localStorage.getItem('dkarsa_preview_groom_photo') || sessionStorage.getItem('dkarsa_preview_groom_photo');
+                    if (groomBase64) {
+                        iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_PHOTO', target: 'groom', photoUrl: groomBase64, dataUrl: groomBase64 }, '*');
+                    }
+                    const brideBase64 = document.getElementById('bridePhotoBase64')?.value || localStorage.getItem('dkarsa_preview_bride_photo') || sessionStorage.getItem('dkarsa_preview_bride_photo');
+                    if (brideBase64) {
+                        iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_PHOTO', target: 'bride', photoUrl: brideBase64, dataUrl: brideBase64 }, '*');
+                    }
+                    const coverBase64 = document.getElementById('coverPhotoBase64')?.value || localStorage.getItem('dkarsa_preview_cover_photo') || sessionStorage.getItem('dkarsa_preview_cover_photo');
+                    if (coverBase64) {
+                        iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_PHOTO', target: 'cover', photoUrl: coverBase64, dataUrl: coverBase64 }, '*');
+                    }
+                    let galleryBase64 = document.getElementById('galleryPhotosBase64')?.value;
+                    if (!galleryBase64) {
+                        galleryBase64 = localStorage.getItem('dkarsa_preview_gallery_photos') || sessionStorage.getItem('dkarsa_preview_gallery_photos');
+                    }
+                    if (galleryBase64) {
+                        try {
+                            const parsedGal = typeof galleryBase64 === 'string' ? JSON.parse(galleryBase64) : galleryBase64;
+                            if (Array.isArray(parsedGal) && parsedGal.length > 0) {
+                                iframe.contentWindow.postMessage({ type: 'UPDATE_PREVIEW_GALLERY', images: parsedGal, photos: parsedGal }, '*');
+                            }
+                        } catch(e) {}
+                    }
                 }
             } catch(e) {}
 
@@ -6884,7 +6973,7 @@ onblur="normalizeMapsLink(this)"
 
         function saveDraftToStorage() {
             try {
-                if (window._isInitialLoading || window._isRestoringDraft || window._hasPendingDraftPrompt) {
+                if (window._isInitialLoading || window._isRestoringDraft || window._hasPendingDraftPrompt || window._draftDiscarded) {
                     return;
                 }
                 const form = document.getElementById('invitationBuilderForm');
@@ -6974,7 +7063,7 @@ onblur="normalizeMapsLink(this)"
         }
 
         function triggerAutoSave() {
-            if (window._isInitialLoading || window._isRestoringDraft || window._hasPendingDraftPrompt) {
+            if (window._isInitialLoading || window._isRestoringDraft || window._hasPendingDraftPrompt || window._draftDiscarded) {
                 return;
             }
             const ind = document.getElementById('autoSaveIndicator');
@@ -6991,6 +7080,7 @@ onblur="normalizeMapsLink(this)"
         function restoreDraftData() {
             try {
                 window._hasPendingDraftPrompt = false;
+                window._previewMediaEnabled = true;
                 const rawDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
                 if (!rawDraft) return;
                 const draft = JSON.parse(rawDraft);
@@ -7159,16 +7249,50 @@ onblur="normalizeMapsLink(this)"
 
         function discardDraftData() {
             window._hasPendingDraftPrompt = false;
+            window._draftDiscarded = true;
+            window._previewMediaEnabled = false;
+            clearTimeout(autoSaveDebounceTimer);
             try {
                 localStorage.removeItem(DRAFT_STORAGE_KEY);
+                clearDraftPreviewMedia();
+                previewResetNonce = Date.now();
                 const banner = document.getElementById('draftRecoveryBanner');
                 const clearBtn = document.getElementById('btnClearDraftManual');
                 const ind = document.getElementById('autoSaveIndicator');
                 if (banner) banner.classList.add('hidden');
                 if (clearBtn) clearBtn.classList.add('hidden');
                 if (ind) ind.classList.add('opacity-0');
+                if (typeof updateLivePreviewContent === 'function') updateLivePreviewContent(true, true);
                 showBuilderToast('Draf tersimpan telah dihapus.', '🗑️');
             } catch (e) {}
+        }
+
+        function clearOrphanedPreviewMediaOnLoad() {
+            try {
+                const rawDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+                const draft = rawDraft ? JSON.parse(rawDraft) : null;
+                const fields = draft?.fields || {};
+                const hasDraftMedia = Boolean(
+                    fields.groom_photo_base64 ||
+                    fields.bride_photo_base64 ||
+                    fields.cover_photo_base64 ||
+                    fields.gallery_photos_base64 ||
+                    (Array.isArray(draft?.gallery_photos) && draft.gallery_photos.length)
+                );
+
+                // Foto tanpa draf aktif adalah cache yatim; jangan pernah tampilkan lagi
+                // pada template baru atau live preview.
+                if (!hasDraftMedia) {
+                    window._previewMediaEnabled = false;
+                    clearDraftPreviewMedia();
+                    previewResetNonce = Date.now();
+                }
+            } catch (e) {
+                // Draf rusak juga tidak boleh membuat foto lama terus digunakan.
+                window._previewMediaEnabled = false;
+                clearDraftPreviewMedia();
+                previewResetNonce = Date.now();
+            }
         }
 
         function confirmResetDraft() {
@@ -7190,8 +7314,9 @@ onblur="normalizeMapsLink(this)"
                 });
             });
 
-            // Catatan: foto pratinjau sengaja TIDAK dihapus saat halaman dimuat —
-            // dulu blok "clean stale storage" ini menghapus unggahan yang belum dikirim.
+            // Unggahan hanya dipertahankan bila benar-benar menjadi bagian dari draf aktif.
+            // Ini mencegah foto draf yang sudah dibuang muncul pada template berikutnya.
+            clearOrphanedPreviewMediaOnLoad();
 
             // Setup iframe load listener and handshake listener to post latest photos, gallery, and dynamic events
             const iframe = document.getElementById('builderLivePreviewIframe');
@@ -7280,10 +7405,12 @@ onblur="normalizeMapsLink(this)"
             const form = document.getElementById('invitationBuilderForm');
             if (form) {
                 form.addEventListener('input', () => {
+                    window._draftDiscarded = false;
                     updateLivePreviewContent(false);
                     triggerAutoSave();
                 });
                 form.addEventListener('change', () => {
+                    window._draftDiscarded = false;
                     updateLivePreviewContent(false);
                     triggerAutoSave();
                 });

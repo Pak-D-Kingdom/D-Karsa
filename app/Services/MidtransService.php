@@ -127,7 +127,10 @@ class MidtransService
                     'phone' => $couple->customer_phone ?: '081234567890',
                 ],
                 'callbacks' => [
-                    'finish' => route('invitation.success', $couple->slug),
+                    'finish' => route('invitation.success', [
+                        'slug' => $couple->slug,
+                        'access' => $couple->customer_access_token,
+                    ]),
                 ],
             ];
 
@@ -186,7 +189,7 @@ class MidtransService
     }
 
     /**
-     * Mark couple as paid and immediately publish invitation
+     * Mark an order as paid. Publishing remains an explicit admin decision.
      */
     public function markAsPaid(Couple $couple, string $method = 'QRIS (Midtrans)', ?string $reference = null): void
     {
@@ -195,7 +198,6 @@ class MidtransService
             'payment_method' => $method,
             'payment_token' => $reference ?: ($couple->payment_token ?: 'MIDTRANS-' . date('YmdHis')),
             'paid_at' => now(),
-            'status' => 'published', // Instantly active!
         ]);
     }
 }

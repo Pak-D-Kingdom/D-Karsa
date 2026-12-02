@@ -23,10 +23,14 @@ class MidtransPaymentController extends Controller
     public function checkout(Request $request, $slug)
     {
         $couple = Couple::where('slug', $slug)->firstOrFail();
+        abort_unless($this->canAccessOrder($request, $couple), 404);
 
         // If already paid, redirect straight to success page
-        if ($couple->payment_status === 'paid' && $couple->status === 'published') {
-            return redirect()->route('invitation.success', $couple->slug);
+        if ($couple->payment_status === 'paid') {
+            return redirect()->route('invitation.success', [
+                'slug' => $couple->slug,
+                'access' => $couple->customer_access_token,
+            ]);
         }
 
         if (empty($couple->invoice_number)) {
@@ -76,8 +80,10 @@ class MidtransPaymentController extends Controller
 
         $this->midtransService->markAsPaid($couple, $method, 'MTR-SIM-' . strtoupper(Str::random(8)));
 
-        return redirect()->route('invitation.success', $couple->slug)
-            ->with('payment_success', 'Pembayaran via Midtrans berhasil diverifikasi! Undangan Anda kini telah aktif.');
+        return redirect()->route('invitation.success', [
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+        ])->with('payment_success', 'Pembayaran berhasil diverifikasi. Undangan akan aktif setelah pemeriksaan admin.');
     }
 
     /**
@@ -138,5 +144,15 @@ class MidtransPaymentController extends Controller
     {
         return app()->environment(['local', 'testing'])
             && ! (bool) config('services.midtrans.is_production');
+    }
+
+    private function canAccessOrder(Request $request, Couple $couple): bool
+    {
+        $access = (string) $request->query('access', '');
+        $sessionTokens = $request->session()->get('dkarsa_customer_order_tokens', []);
+        $sessionToken = $sessionTokens[$couple->id] ?? null;
+
+        return ($access !== '' && hash_equals((string) $couple->customer_access_token, $access))
+            || (is_string($sessionToken) && hash_equals((string) $couple->customer_access_token, $sessionToken));
     }
 }

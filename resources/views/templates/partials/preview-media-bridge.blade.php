@@ -76,6 +76,15 @@
         applyGallery(gallery);
     }
 
+    function isBuilderPreview() {
+        try {
+            var params = new URLSearchParams(window.location.search || '');
+            return params.get('preview') === '1' && params.get('preview_media') === '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
     window.DKarsaApplyPreviewPhotos = applyAll;
 
     /* Pintu masuk pengelola link tamu — hanya di halaman undangan uji (/p/{token}),
@@ -113,16 +122,27 @@
         if (data.type === 'UPDATE_PREVIEW_PHOTOS') { applyAll(data.photos || {}); return; }
         if (data.type === 'UPDATE_PREVIEW_GALLERY') { applyGallery(data.images || data.photos || []); return; }
         if (data.type === 'RESET_PREVIEW_GALLERY') { resetGallery(); return; }
+        if (data.type === 'RESET_PREVIEW_PHOTO') {
+            var resetTarget = data.target;
+            if (resetTarget === 'cover' || resetTarget === 'groom' || resetTarget === 'bride') {
+                applyPicker(resetTarget, data.defaultUrl || '');
+            }
+            return;
+        }
         if (data.type !== 'UPDATE_PREVIEW_PHOTO') { return; }
         var target = data.target;
         if (target !== 'cover' && target !== 'groom' && target !== 'bride') { return; }
         applyPicker(target, data.photoUrl || data.dataUrl || '');
     });
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () { applyAll({}); });
-    } else {
-        applyAll({});
+    // /demo/{key} adalah contoh desain bersih; hanya iframe builder yang boleh
+    // menghidrasi foto dari session/local storage.
+    if (isBuilderPreview()) {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () { applyAll({}); });
+        } else {
+            applyAll({});
+        }
     }
 })();
 </script>

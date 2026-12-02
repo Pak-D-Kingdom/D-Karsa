@@ -238,8 +238,10 @@
         function hydratePreviewFromStorage() {
             try {
                 const urlParams = new URLSearchParams(window.location.search);
-                const isPreview = urlParams.get('preview') === '1' || {{ !empty($isDemo) ? 'true' : 'false' }};
-                if (!isPreview) return;
+                // Cache browser hanya milik live preview builder. Demo publik (/demo/{key})
+                // harus selalu menunjukkan foto bawaan template, bukan unggahan draf terakhir.
+                const isBuilderPreview = urlParams.get('preview') === '1' && urlParams.get('preview_media') === '1';
+                if (!isBuilderPreview) return;
 
                 // 1. Hydrate Guest Name
                 const guestFromUrl = urlParams.get('to') || urlParams.get('guest');

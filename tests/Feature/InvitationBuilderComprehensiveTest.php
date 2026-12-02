@@ -5,22 +5,17 @@ namespace Tests\Feature;
 use App\Models\Couple;
 use App\Models\Event;
 use App\Models\Gallery;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class InvitationBuilderComprehensiveTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected array $createdCoupleIds = [];
     protected array $uploadedStorageFiles = [];
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        config(['database.connections.sqlite.database' => database_path('database.sqlite')]);
-        \Illuminate\Support\Facades\DB::purge('sqlite');
-        \Illuminate\Support\Facades\DB::reconnect('sqlite');
-    }
 
     protected function tearDown(): void
     {
@@ -124,7 +119,10 @@ class InvitationBuilderComprehensiveTest extends TestCase
         $this->assertNotNull($couple);
         $this->createdCoupleIds[] = $couple->id;
 
-        $response->assertRedirect(route('midtrans.checkout', ['slug' => $couple->slug]));
+        $response->assertRedirect(route('midtrans.checkout', [
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+        ]));
         $this->assertEquals(180000, $couple->amount);
         $this->assertEquals('pending', $couple->payment_status);
         $this->assertNotEmpty($couple->invoice_number);
@@ -134,9 +132,14 @@ class InvitationBuilderComprehensiveTest extends TestCase
         $this->assertCount(2, $events);
         $this->assertEquals('Pemberkatan Nikah', $events[0]->title);
         $this->assertEquals('Resepsi Pernikahan', $events[1]->title);
+        $this->assertSame('09:00:00', $events[0]->start_time);
+        $this->assertSame('11:00:00', $events[0]->end_time);
 
         // Check checkout view
-        $checkoutResponse = $this->get(route('midtrans.checkout', ['slug' => $couple->slug]));
+        $checkoutResponse = $this->get(route('midtrans.checkout', [
+            'slug' => $couple->slug,
+            'access' => $couple->customer_access_token,
+        ]));
         $checkoutResponse->assertStatus(200);
     }
 
